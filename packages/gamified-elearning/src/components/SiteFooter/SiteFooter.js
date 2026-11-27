@@ -20,10 +20,10 @@ import './SiteFooter.css';
 //
 // So the footer says "All beginner lessons" and means it.
 
-export default function SiteFooter() {
+export default function SiteFooter({ className = '' } = {}) {
   const plan = usePublicPlan();
   return (
-    <footer className="site-footer">
+    <footer className={`site-footer${className ? ` ${className}` : ''}`}>
       <div className="site-footer__inner">
 
         <div className="site-footer__brand">
@@ -43,6 +43,8 @@ export default function SiteFooter() {
             <li><Link to="/ai-website-builder-for-kids">AI website builder for kids</Link></li>
             <li><Link to="/playground">Python playground</Link></li>
             <li><Link to="/lessons">All beginner lessons</Link></li>
+            <li><Link to="/learn-python-for-kids">Learn Python for kids</Link></li>
+            <li><Link to="/python-games-for-kids">Python games for kids</Link></li>
           </ul>
         </div>
 

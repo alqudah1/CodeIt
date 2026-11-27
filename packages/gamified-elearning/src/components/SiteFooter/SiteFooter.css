@@ -142,3 +142,14 @@
    faint. */
 .site-footer__bottom { color: var(--ink-mute, rgba(53, 34, 14, 0.74)); }
 .site-footer a { color: inherit; }
+
+/* Under a screen a child works on, where the page before it has no bottom
+   margin of its own to lean on. A lesson on a phone keeps its Next button
+   fixed to the bottom of the screen, so the last line of the footer needs
+   room above it. */
+.site-footer--under-app { margin-top: 0; position: relative; z-index: 1; }
+@media (max-width: 899px) { body:has(.sl-nav--ready) .site-footer--under-app { padding-bottom: 96px; } }
+/* The lesson guide sits fixed in the bottom corner with its speech bubble,
+   and at any width it covered the footer's last row (Privacy, Terms,
+   Sitemap). The footer ends above it. */
+body:has(.lg-wrap) .site-footer--under-app { padding-bottom: 190px; }

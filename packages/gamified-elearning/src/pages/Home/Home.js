@@ -524,6 +524,8 @@ export default function Home() {
               <Link to="/explore">Play and remix projects</Link>
               <Link to="/playground">Python playground</Link>
               <Link to="/lessons">Beginner lessons</Link>
+              <Link to="/learn-python-for-kids">Learn Python for kids</Link>
+              <Link to="/python-games-for-kids">Python games for kids</Link>
             </div>
             <div>
               <strong>Learn</strong>

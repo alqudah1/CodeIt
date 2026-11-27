@@ -1,4 +1,5 @@
 import React, { lazy, Suspense, useEffect } from 'react';
+import PublicFooter from './components/SiteFooter/PublicFooter';
 import { BrowserRouter as Router, Routes, Route, Navigate, useLocation, useParams } from 'react-router-dom';
 import Home from './pages/Home/Home';
 import Register from './pages/Auth/Register';
@@ -295,6 +296,9 @@ const App = () => (
                 )}
               />
             </Routes>
+            {/* Inside Suspense, so it arrives with the page and never sits
+                above a page that is still loading. */}
+            <PublicFooter />
           </Suspense>
           </RouteBoundary>
         </Router>
