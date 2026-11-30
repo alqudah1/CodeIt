@@ -476,3 +476,16 @@ describe('a name the class already has', () => {
     expect(nameWithInitial('Thomas W')).toBe('Thomas B');
   });
 });
+
+test('a teacher with no account sees "Make a teacher account" first, straight under the opening paragraph', () => {
+  mockParams = {};
+  mount(<Teach />);
+  const make = screen.getByRole('link', { name: 'Make a teacher account' });
+  const signIn = screen.getByRole('link', { name: 'Sign in' });
+  expect(make).toHaveAttribute('href', '/register?for=class');
+  expect(make.className).toMatch(/ci-btn--ink/);
+  // In the page before "Sign in", and before the boxes about networks and method.
+  expect(make.compareDocumentPosition(signIn) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  const firstBox = document.querySelector('.tl__network');
+  expect(make.compareDocumentPosition(firstBox) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+});

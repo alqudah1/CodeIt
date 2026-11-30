@@ -172,5 +172,15 @@
 @media (max-width: 700px) {
   body:has(.bldr-mobile-play-bar) .chest-tray { bottom: calc(84px + env(safe-area-inset-bottom)); }
 }
-/* And above a lesson's "Next", which is fixed to the bottom once a step is done. */
-body:has(.sl-nav--ready) .chest-tray { bottom: calc(92px + env(safe-area-inset-bottom)); }
+/* In the studio the chest with its words is 200px wide, and sat on what a
+   child has to do next. On a phone: the row that says "Play everything", then
+   "+ Make something else" a screen further down. On a wide screen: the big
+   "Play it now" button itself (walking the site as a nine-year-old,
+   30 November 2026). In the studio it is the chest alone: by the thumb on a
+   phone, and in the empty margin beside the work on a wide screen. Its name
+   is still read out; the words open with it. */
+body:has(.bldr-studio-mode) .chest-tray { width: 52px; height: 52px; min-height: 52px; padding: 0; justify-content: center; border-radius: 50%; left: 48px; }
+body:has(.bldr-studio-mode) .chest-tray__label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+@media (max-width: 1100px) {
+  body:has(.bldr-studio-mode) .chest-tray { left: auto; right: 12px; }
+}

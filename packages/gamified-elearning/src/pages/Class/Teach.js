@@ -125,6 +125,15 @@ function SignIn() {
           <div className="ci-ey">{TEACH_LANDING.eyebrow}</div>
           <h1 className="ci-h1 cl__title">{TEACH_LANDING.h1}</h1>
           <p className="ci-sub">{TEACH_LANDING.intro}</p>
+          {/* The two doors sit under the first paragraph, and the one a teacher
+              new to this needs is the loud one. They were below four boxes of
+              reassurance, cut off by the bottom of a school laptop's screen,
+              with "Sign in" as the main button for somebody who has no
+              account (walking the site as a teacher, 30 November 2026). */}
+          <div className="tl__btns tl__btns--first">
+            <Link className="ci-btn ci-btn--ink" to="/register?for=class" state={{ from: '/teach' }}>Make a teacher account</Link>
+            <Link className="ci-btn ci-btn--paper" to="/login" state={{ from: '/teach' }}>Sign in</Link>
+          </div>
           <p className="ci-sub tl__network">{TEACH_LANDING.network}</p>
           <p className="ci-sub tl__network">{TEACH_LANDING.method}</p>
           {/* The person who says yes or no at a school is rarely the teacher. */}
@@ -136,10 +145,6 @@ function SignIn() {
               {guide.lead ? `${guide.lead} ` : ''}<Link to={guide.href}>{guide.text}</Link>{guide.lead ? '.' : ''}
             </p>
           ))}
-          <div className="tl__btns">
-            <Link className="ci-btn ci-btn--ink" to="/login" state={{ from: '/teach' }}>Sign in</Link>
-            <Link className="ci-btn ci-btn--paper" to="/register?for=class" state={{ from: '/teach' }}>Make an account</Link>
-          </div>
         </div>
         <div className="ci-blk ci-blk--ink tl__board ci-rise" style={{ animationDelay: '.06s' }} aria-label="Example of the projector board">
           <div className="tl__boardtop">
