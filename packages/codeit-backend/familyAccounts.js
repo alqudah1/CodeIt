@@ -8,6 +8,7 @@ const { ready: progressReady } = require('./progressNotifications');
 const { planForSubscription, PLANS } = require('./entitlements');
 const { billingReadiness } = require('./billingReadiness');
 const { eraseLearner } = require('./learnerErasure');
+const { lessonsForChild, stepRowsFor, FIRST_LESSON, LAST_LESSON } = require('./classProgress');
 const {
   FAMILY_NOTICE_VERSION,
   validManagedPassword,
@@ -530,6 +531,25 @@ async function getChildEvidence(adultUserId, childUserId) {
     'SELECT lesson_id, completed_at FROM Student_Lesson_Progress WHERE user_id = ? AND lesson_id > ? AND lesson_id <= ? ORDER BY completed_at ASC',
     [childUserId, LESSON_BASE, LESSON_BASE + POWERS.length]
   );
+  // The Python lesson in hand, and how many lessons there are. A parent's
+  // week showed what was built and which powers were learned, and nothing of
+  // the lessons: a child who had finished five Python lessons had "Learned:
+  // nothing yet" on their parent's page (walking the site as a parent,
+  // 2 December 2026). The finished ones were already read above and never
+  // shown. Read carefully, and apart: if the steps cannot be read the page
+  // still has everything else.
+  let lessonNow = null;
+  let lessonsTotal = null;
+  try {
+    const [[count]] = await db.query('SELECT COUNT(*) AS n FROM lessons WHERE id >= ? AND id <= ?', [FIRST_LESSON, LAST_LESSON]);
+    lessonsTotal = Number(count?.n) || null;
+    const [titleRows] = await db.query('SELECT id, title FROM lessons WHERE id >= ? AND id <= ?', [FIRST_LESSON, LAST_LESSON]);
+    const titles = new Map(titleRows.map((row) => [Number(row.id), String(row.title || '')]));
+    const steps = await stepRowsFor((sql, values) => db.query(sql, values), [childUserId]);
+    lessonNow = lessonsForChild(lessons.map((l) => ({ lesson_id: l.lesson_id })), steps, [], titles).now;
+  } catch (error) {
+    console.error(`family evidence: the lesson in hand could not be read (${error.message})`);
+  }
   const powersDone = powerRows.map(row => powerByLessonId(row.lesson_id)).filter(Boolean);
   const doneSlugs = new Set(powersDone.map(p => p.slug));
   const nextPower = POWERS.find(p => !doneSlugs.has(p.slug)) || null;
@@ -547,6 +567,8 @@ async function getChildEvidence(adultUserId, childUserId) {
       updatedAt: project.updated_at,
     })),
     lessonsDone: lessons.map(lesson => ({ id: lesson.lesson_id, title: lesson.title })),
+    lessonNow,
+    lessonsTotal,
     understood: understood.map(row => {
       let skills = [];
       if (Array.isArray(row.skills)) skills = row.skills;

@@ -104,6 +104,8 @@ export default function Parent() {
       : child.username;
   const newest = ev?.projects?.[0] || null;
   const learned = [...(ev?.powers || []).map((p) => `${p.name}: ${p.does}`), ...(ev?.understood || []).flatMap((u) => (u.skills || []).map((s) => `${s} (in ${u.projectTitle})`))];
+  const lessonsDone = (ev && !ev.error && Array.isArray(ev.lessonsDone)) ? ev.lessonsDone : [];
+  const hasLessons = Boolean(ev && !ev.error && (lessonsDone.length > 0 || ev.lessonNow));
   const plus = billing ? isPlusMember(billing) : false;
 
   const buy = async () => {
@@ -171,10 +173,26 @@ export default function Parent() {
                 </div>
                 <div className="ci-blk ci-blk--mint pa__learned ci-rise" style={{ animationDelay: '.05s' }}>
                   <div className="ci-ey">Learned, in plain words</div>
-                  {ev && !ev.error && learned.length === 0 && <p>Nothing yet. Learning starts with the first power.</p>}
+                  {ev && !ev.error && learned.length === 0 && !hasLessons && <p>Nothing yet. Learning starts with the first power.</p>}
                   <ul>{learned.slice(0, 8).map((line) => <li key={line}>{line}</li>)}</ul>
                   {ev?.nextPower && <p className="pa__next">Next: <b>{ev.nextPower.name}</b>, {ev.nextPower.does}.</p>}
                 </div>
+                {/* The Python lessons. The home page sends a child to them
+                    first, and this page said nothing about them: five lessons
+                    finished read here as "Nothing yet". */}
+                {hasLessons && (
+                  <div className="ci-blk ci-blk--paper pa__lessons ci-rise" style={{ animationDelay: '.08s' }}>
+                    <div className="ci-ey">Python lessons</div>
+                    <p className="pa__lessoncount"><b>{lessonsDone.length}</b>{ev.lessonsTotal ? ` of ${ev.lessonsTotal}` : ''} finished.</p>
+                    {ev.lessonNow && (
+                      <p className="pa__lessonnow">Working on <b>Lesson {ev.lessonNow.id}{ev.lessonNow.title ? `, ${ev.lessonNow.title}` : ''}</b>. Up to step {ev.lessonNow.step}{ev.lessonNow.at ? ` on ${dayOf(ev.lessonNow.at)}` : ''}.</p>
+                    )}
+                    {lessonsDone.length > 0 && (
+                      <ul>{lessonsDone.slice(-6).map((lesson) => <li key={lesson.id}>Lesson {lesson.id}: {lesson.title}</li>)}</ul>
+                    )}
+                    {lessonsDone.length > 6 && <p className="pa__more">And {lessonsDone.length - 6} before {lessonsDone.length - 6 === 1 ? 'that' : 'those'}.</p>}
+                  </div>
+                )}
               </section>
               <aside className="pa__right">
                 {plus ? (

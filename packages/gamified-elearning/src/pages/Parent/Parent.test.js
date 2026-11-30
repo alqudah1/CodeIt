@@ -170,3 +170,45 @@ test('the Plus card sells only what Plus adds', async () => {
   // at all, and that is not one of them. Plus adds two things.
   expect(card).not.toHaveTextContent(/who played them/);
 });
+
+// ── The Python lessons ───────────────────────────────────────────────────────
+//
+// The home page sends a child to the lessons first, and this page said
+// nothing about them: five lessons finished read here as "Nothing yet".
+describe('the Python lessons on a parent\'s page', () => {
+  const lessonsOnly = (extra) => ({ success: true, weekCount: 0, powers: [], nextPower: { slug: 'numbers', name: 'Numbers', does: 'change how fast' }, projects: [], understood: [], lessonsDone: [], lessonNow: null, lessonsTotal: 31, ...extra });
+
+  test('finished lessons and the one in hand are shown, and "Nothing yet" is not', async () => {
+    serve(lessonsOnly({ lessonsDone: [{ id: 1, title: 'Hello Python' }, { id: 2, title: 'Variables' }], lessonNow: { id: 3, title: 'Strings', step: 4, at: '2026-10-21T10:00:00Z' } }));
+    mount({ user: { name: 'Mr Q', role: 'Educator' }, token: 't' });
+    expect(await screen.findByText('Python lessons')).toBeInTheDocument();
+    expect(document.querySelector('.pa__lessoncount').textContent).toBe('2 of 31 finished.');
+    expect(document.querySelector('.pa__lessonnow').textContent).toMatch(/^Working on Lesson 3, Strings\. Up to step 4 on Wednesday/);
+    expect(screen.getByText('Lesson 1: Hello Python')).toBeInTheDocument();
+    expect(screen.getByText('Lesson 2: Variables')).toBeInTheDocument();
+    expect(screen.queryByText(/Nothing yet/)).toBeNull();
+  });
+
+  test('a child one step into the first lesson is not "nothing"', async () => {
+    serve(lessonsOnly({ lessonNow: { id: 1, title: 'Hello Python', step: 1, at: null } }));
+    mount({ user: { name: 'Mr Q', role: 'Educator' }, token: 't' });
+    expect(await screen.findByText('Python lessons')).toBeInTheDocument();
+    expect(document.querySelector('.pa__lessoncount').textContent).toBe('0 of 31 finished.');
+    expect(document.querySelector('.pa__lessonnow').textContent).toBe('Working on Lesson 1, Hello Python. Up to step 1.');
+  });
+
+  test('no lessons at all: no lessons block, and the old line stands', async () => {
+    serve(lessonsOnly());
+    mount({ user: { name: 'Mr Q', role: 'Educator' }, token: 't' });
+    expect(await screen.findByText('Nothing yet. Learning starts with the first power.')).toBeInTheDocument();
+    expect(screen.queryByText('Python lessons')).toBeNull();
+  });
+
+  test('many finished: the last six, and how many came before', async () => {
+    serve(lessonsOnly({ lessonsDone: Array.from({ length: 8 }, (_, i) => ({ id: i + 1, title: `T${i + 1}` })) }));
+    mount({ user: { name: 'Mr Q', role: 'Educator' }, token: 't' });
+    expect(await screen.findByText('Lesson 8: T8')).toBeInTheDocument();
+    expect(screen.queryByText('Lesson 2: T2')).toBeNull();
+    expect(screen.getByText('And 2 before those.')).toBeInTheDocument();
+  });
+});

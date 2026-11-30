@@ -46,3 +46,9 @@
 .pa__promise { cursor: default; }
 .pa__retry { appearance: none; border: 0; background: none; padding: 4px 2px; color: var(--ci-orange-text); font: 800 inherit var(--ci-body); font-size: inherit; text-decoration: underline; cursor: pointer; }
 .pa__retry:focus-visible { outline: 3px solid var(--ci-orange-text); outline-offset: 3px; }
+
+/* The Python lessons, under what was made and learned. */
+.pa__lessons { margin-top: 14px; padding: 18px 20px 20px; color: var(--ci-ink); }
+.pa__lessons p { margin: 6px 0 0; }
+.pa__lessons ul { margin: 10px 0 0; padding-left: 20px; }
+.pa__lessons li { margin: 4px 0; }
