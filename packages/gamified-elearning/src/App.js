@@ -1,5 +1,6 @@
 import React, { lazy, Suspense, useEffect } from 'react';
 import PublicFooter from './components/SiteFooter/PublicFooter';
+import ScrollToTop from './components/ScrollToTop';
 import { BrowserRouter as Router, Routes, Route, Navigate, useLocation, useParams } from 'react-router-dom';
 import Home from './pages/Home/Home';
 import Register from './pages/Auth/Register';
@@ -151,6 +152,7 @@ const App = () => (
     <ProgressProvider>
       <CharacterProvider>
         <Router>
+          <ScrollToTop />
           <AcquisitionTracker />
           <ActivityTracker />
           <ChestTray />
