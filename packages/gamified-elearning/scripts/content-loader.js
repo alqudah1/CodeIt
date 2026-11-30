@@ -124,6 +124,15 @@ function loadLearnPythonFaqs() {
   return build;
 }
 
+/** Which guides each route links to, shared with the app. */
+function loadRelatedGuides() {
+  const mod = loadEsmDefault(path.join(SRC, 'data/relatedGuides.js'));
+  if (!mod || !mod.GUIDES_BY_ROUTE || typeof mod.relatedGuides !== 'function') {
+    throw new Error('content-loader: relatedGuides.js did not export the expected names');
+  }
+  return mod;
+}
+
 /** The journey puzzles for lessons 1 to 10, as the app defines them. */
 function loadPuzzleConfigs() {
   const mod = loadEsmDefault(path.join(SRC, 'pages/Journey/puzzleConfigs.js'));
@@ -277,6 +286,7 @@ module.exports = {
   loadPlaygroundPresets,
   loadWebsiteBuilderPage,
   loadLearnPythonFaqs,
+  loadRelatedGuides,
   loadPageMeta,
   loadPricing,
   loadBlogPosts,

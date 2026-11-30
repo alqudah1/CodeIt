@@ -112,8 +112,8 @@ test('a contextual guide link names a guide that exists', () => {
       .map((page) => page.route.replace('/guide/', ''))
   );
 
-  const source = fs.readFileSync(path.resolve(__dirname, 'generate-static-seo.js'), 'utf8');
-  const map = /const GUIDES_BY_ROUTE = \{([\s\S]*?)\n\};/.exec(source);
+  const source = fs.readFileSync(path.resolve(__dirname, '../src/data/relatedGuides.js'), 'utf8');
+  const map = /export const GUIDES_BY_ROUTE = \{([\s\S]*?)\n\};/.exec(source);
   assert.ok(map, 'the contextual guide map could not be found, so this test examined nothing');
 
   const referenced = [...map[1].matchAll(/'([a-z][a-z0-9-]+)'/g)]
@@ -151,4 +151,21 @@ test('every lesson page links to guides, and to guides that exist', () => {
 
   assert.deepEqual(empty, [], `these lesson pages link to no guide: ${empty.join(', ')}`);
   assert.deepEqual(unknown, [], `these lesson pages link to a guide that does not exist: ${unknown.join(', ')}`);
+});
+
+test('the guide links the app shows carry each guide\'s own title', () => {
+  // The app reads GUIDE_LABELS instead of loading every guide. A label that
+  // drifts from the guide's h1 would show one title in the app and another
+  // in the crawlable copy.
+  const { GUIDE_LABELS, relatedGuides } = require('./content-loader').loadRelatedGuides();
+  const guides = loadGuidePages();
+  assert.deepEqual(
+    Object.keys(GUIDE_LABELS).sort(),
+    guides.map((g) => g.slug).sort(),
+    'every guide needs a label, and every label a guide'
+  );
+  for (const g of guides) assert.equal(GUIDE_LABELS[g.slug], g.h1, `${g.slug} label differs from its h1`);
+  assert.ok(relatedGuides('/').length >= 3);
+  assert.ok(relatedGuides('/lesson/5').length === 2);
+  assert.deepEqual(relatedGuides('/no-such-page'), []);
 });
