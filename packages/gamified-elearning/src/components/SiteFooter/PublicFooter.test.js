@@ -77,3 +77,29 @@ describe('on the page', () => {
     expect(container.querySelector('.site-footer--under-app')).toBeNull();
   });
 });
+
+describe('the guides a page points at', () => {
+  const { relatedGuides } = require('../../data/relatedGuides');
+
+  test('a lesson shows its own guides, under a heading', () => {
+    const { container } = at('/lesson/4');
+    const wanted = relatedGuides('/lesson/4');
+    expect(wanted.length).toBeGreaterThan(0);
+    const shown = [...container.querySelectorAll('.site-footer__guides a')].map((a) => ({ href: a.getAttribute('href'), label: a.textContent }));
+    expect(shown).toEqual(wanted);
+    expect(container.textContent).toContain('Guides for this page');
+  });
+
+  test('a different page shows different guides', () => {
+    const { container } = at('/faq');
+    const shown = [...container.querySelectorAll('.site-footer__guides a')].map((a) => a.getAttribute('href'));
+    expect(shown).toEqual(relatedGuides('/faq').map((g) => g.href));
+  });
+
+  test('a page with no guides of its own shows no heading and no empty list', () => {
+    expect(relatedGuides('/guide')).toEqual([]);
+    const { container } = at('/guide');
+    expect(container.querySelector('.site-footer__guides')).toBeNull();
+    expect(container.textContent).not.toContain('Guides for this page');
+  });
+});

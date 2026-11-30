@@ -862,3 +862,6 @@
   flex: 0 0 auto;
 }
 .studio-welcome__face svg { display: block; width: 100%; height: 100%; }
+
+/* A second heading inside one footer column. */
+.studio-footer__top .studio-footer__more { margin-top: 1.1rem; }

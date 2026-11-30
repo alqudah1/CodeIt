@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { relatedGuides } from '../../data/relatedGuides';
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
 import { API_BASE_URL } from "../../config/api";
@@ -527,9 +528,13 @@ export default function Home() {
               <Link to="/learn-python-for-kids">Learn Python for kids</Link>
               <Link to="/python-games-for-kids">Python games for kids</Link>
             </div>
+
             <div>
               <strong>Learn</strong>
               {POPULAR_LESSONS.map(([id, title]) => <Link key={id} to={`/lesson/${id}`}>{title}</Link>)}
+              {/* The guides this page points at, as its crawlable copy does. */}
+              {relatedGuides('/').length > 0 && <strong className="studio-footer__more">Guides</strong>}
+              {relatedGuides('/').map((guide) => <Link key={guide.href} to={guide.href}>{guide.label}</Link>)}
             </div>
             <div>
               <strong>About</strong>

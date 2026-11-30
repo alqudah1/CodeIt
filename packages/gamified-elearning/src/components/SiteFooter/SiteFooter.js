@@ -1,7 +1,8 @@
 import React from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import BrandLogo from '../BrandLogo/BrandLogo';
 import { usePublicPlan } from '../../hooks/usePublicPlan';
+import { relatedGuides } from '../../data/relatedGuides';
 import './SiteFooter.css';
 
 // ── Why this list is gone ────────────────────────────────────────────────────
@@ -22,6 +23,14 @@ import './SiteFooter.css';
 
 export default function SiteFooter({ className = '' } = {}) {
   const plan = usePublicPlan();
+  // The guides this page should point at: the same ones its crawlable copy
+  // has carried since August (src/data/relatedGuides.js). A search engine
+  // counts the links on a page once the app has loaded, and the app showed
+  // none of these, so most guides had one link inside the site or none
+  // (asked for by the content side, 1 December 2026). Nothing is shown on a
+  // page that has no guides of its own.
+  const location = useLocation();
+  const guides = relatedGuides(location?.pathname || '') || [];
   return (
     <footer className={`site-footer${className ? ` ${className}` : ''}`}>
       <div className="site-footer__inner">
@@ -46,6 +55,16 @@ export default function SiteFooter({ className = '' } = {}) {
             <li><Link to="/learn-python-for-kids">Learn Python for kids</Link></li>
             <li><Link to="/python-games-for-kids">Python games for kids</Link></li>
           </ul>
+          {guides.length > 0 && (
+            <>
+              <strong>Guides for this page</strong>
+              <ul className="site-footer__guides">
+                {guides.map((guide) => (
+                  <li key={guide.href}><Link to={guide.href}>{guide.label}</Link></li>
+                ))}
+              </ul>
+            </>
+          )}
         </div>
 
         <div className="site-footer__col">
