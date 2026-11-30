@@ -331,3 +331,63 @@ describe('parent progress availability', () => {
     expect(await screen.findByLabelText('Learner username')).toBeInTheDocument();
   });
 });
+
+// ── The first confirmation link ──────────────────────────────────────────────
+//
+// A parent who has just made an account landed on a button, "Send
+// confirmation email", and nothing had been sent. The first link goes by
+// itself, once, and only on arriving at the family controls.
+describe('a new parent and the confirmation link', () => {
+  const family = (extra) => ({ success: true, adultEmail: 'parent@example.com', emailVerified: false, emailConfigured: true, verificationRequested: false, noticeVersion: 'x', ownProjects: [], children: [], ...extra });
+  const serve = (status) => {
+    global.fetch = jest.fn((url, options = {}) => {
+      const u = String(url);
+      if (u.endsWith('/api/family/verification') && options.method === 'POST') {
+        return Promise.resolve({ ok: true, json: async () => ({ success: true, alreadyVerified: false, status: { ...status, verificationRequested: true } }) });
+      }
+      if (u.endsWith('/api/family')) return Promise.resolve({ ok: true, json: async () => status });
+      return Promise.resolve({ ok: true, json: async () => ({ success: true, projects: [] }) });
+    });
+  };
+  const sends = () => global.fetch.mock.calls.filter(([url, o]) => String(url).endsWith('/api/family/verification') && o?.method === 'POST').length;
+
+  beforeEach(() => {
+    mockProfileUser = { id: 19, name: 'Parent Tester', role: 'Educator' };
+    window.history.pushState({}, '', '/profile');
+    sessionStorage.setItem('codeit.gate.v1', '1');
+  });
+  afterEach(() => { delete global.fetch; window.location.hash = ''; });
+
+  test('arriving at the family controls, the link is sent for them and the page says where', async () => {
+    serve(family());
+    window.location.hash = '#family-controls';
+    const { rerender } = render(<Profile />);
+    expect(await screen.findByText('We have sent a confirmation link to parent@example.com. Open it, then come back here to set up your child.')).toBeInTheDocument();
+    expect(await screen.findByRole('button', { name: 'Send the link again' })).toBeInTheDocument();
+    rerender(<Profile />);
+    expect(sends()).toBe(1);
+  });
+
+  test('one that was already asked for is not sent again by opening the page', async () => {
+    serve(family({ verificationRequested: true }));
+    window.location.hash = '#family-controls';
+    render(<Profile />);
+    expect(await screen.findByRole('button', { name: 'Send the link again' })).toBeInTheDocument();
+    expect(sends()).toBe(0);
+  });
+
+  test('an adult looking at their profile some other way is not sent an email they did not ask for', async () => {
+    serve(family());
+    render(<Profile />);
+    expect(await screen.findByRole('button', { name: 'Send confirmation email' })).toBeInTheDocument();
+    expect(sends()).toBe(0);
+  });
+
+  test('with no email service nothing is tried', async () => {
+    serve(family({ emailConfigured: false }));
+    window.location.hash = '#family-controls';
+    render(<Profile />);
+    expect(await screen.findByRole('button', { name: 'Email service unavailable' })).toBeDisabled();
+    expect(sends()).toBe(0);
+  });
+});

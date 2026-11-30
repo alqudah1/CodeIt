@@ -1,5 +1,5 @@
 import { useTheme, nightClass } from '../../utils/theme';
-import { useContext, useEffect, useState } from 'react';
+import { useContext, useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { AuthContext } from '../../context/AuthContext';
 import { useCharacter } from '../../context/CharacterContext';
@@ -76,6 +76,7 @@ export default function Profile() {
   const [shareLinks, setShareLinks] = useState({});
   const [familyLoading, setFamilyLoading] = useState(false);
   const [familyMessage, setFamilyMessage] = useState('');
+  const firstLinkSentRef = useRef(false);
   const [familySaving, setFamilySaving] = useState(false);
   const [passwordResetId, setPasswordResetId] = useState(null);
   const [newChildPassword, setNewChildPassword] = useState('');
@@ -174,6 +175,18 @@ export default function Profile() {
         const data = await response.json().catch(() => ({}));
         if (!response.ok || !data.success) throw new Error(data.error || 'Family controls are unavailable.');
         setFamilyStatus(data);
+        // A parent who has just made an account lands here to set up their
+        // child, and the first thing between them and that is a link in an
+        // email. Nothing sent it: the page showed a button, "Send
+        // confirmation email", and waited (walking the site as a new parent,
+        // 1 December 2026). The first link is sent for them, once, and only
+        // on arriving at the family controls, so a teacher looking at their
+        // own profile is not sent an email they did not ask for.
+        if (!data.emailVerified && data.emailConfigured && data.verificationRequested === false
+          && window.location.hash === '#family-controls' && !firstLinkSentRef.current) {
+          firstLinkSentRef.current = true;
+          void sendFamilyVerification({ first: true, email: data.adultEmail, status: data });
+        }
         const params = new URLSearchParams(window.location.search);
         if (params.get('familyVerified') === '1') setFamilyMessage('Adult email confirmed. You can now create a private learner profile.');
         if (params.get('familyVerified') === '0') setFamilyMessage('That confirmation link is invalid or expired. Send a new one below.');
@@ -183,6 +196,7 @@ export default function Profile() {
         setFamilyLoading(false);
       });
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user, token, navigate]);
 
   const updateParentField = (field, value) => {
@@ -220,7 +234,7 @@ export default function Profile() {
     }
   };
 
-  const sendFamilyVerification = async () => {
+  const sendFamilyVerification = async ({ first = false, email = '', status = null } = {}) => {
     setFamilySaving(true);
     setFamilyMessage('');
     try {
@@ -230,10 +244,12 @@ export default function Profile() {
       });
       const data = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(data.error || 'Could not send the confirmation email.');
-      setFamilyStatus(data.status || familyStatus);
+      setFamilyStatus(data.status || status || familyStatus);
       setFamilyMessage(data.alreadyVerified
         ? 'This adult email is already confirmed.'
-        : 'Confirmation email sent. Open it within 48 hours, then return here.');
+        : first
+          ? `We have sent a confirmation link to ${email}. Open it, then come back here to set up your child.`
+          : 'Confirmation email sent. Open it within 48 hours, then return here.');
     } catch (error) {
       setFamilyMessage(reportFailure('Family controls', error, 'That did not go through. Please try again.'));
     } finally {
@@ -694,8 +710,8 @@ export default function Profile() {
                   Confirm <strong>{familyStatus.adultEmail}</strong> before creating a learner profile.
                   The confirmation link expires after 48 hours.
                 </p>
-                <button type="button" onClick={sendFamilyVerification} disabled={familySaving || !familyStatus.emailConfigured}>
-                  {familySaving ? 'Sending…' : familyStatus.emailConfigured ? 'Send confirmation email' : 'Email service unavailable'}
+                <button type="button" onClick={() => sendFamilyVerification()} disabled={familySaving || !familyStatus.emailConfigured}>
+                  {familySaving ? 'Sending…' : !familyStatus.emailConfigured ? 'Email service unavailable' : familyStatus.verificationRequested ? 'Send the link again' : 'Send confirmation email'}
                 </button>
               </div>
             )}

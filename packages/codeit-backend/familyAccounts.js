@@ -112,6 +112,10 @@ async function getFamilyStatus(userId) {
   return {
     adultEmail: adult.email,
     emailVerified: Boolean(verificationRows[0]?.verified_at),
+    // Whether a confirmation link has ever been asked for at this address.
+    // The page sends the first one itself (see Profile.js) and must not send
+    // another every time it is opened.
+    verificationRequested: Boolean(verificationRows[0]),
     emailConfigured: Boolean(process.env.RESEND_API_KEY),
     noticeVersion: FAMILY_NOTICE_VERSION,
     ownProjects: ownProjects.map((p) => ({ id: p.id, title: p.title })),
