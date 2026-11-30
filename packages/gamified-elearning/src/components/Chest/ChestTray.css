@@ -184,3 +184,5 @@ body:has(.bldr-studio-mode) .chest-tray__label { position: absolute; width: 1px;
 @media (max-width: 1100px) {
   body:has(.bldr-studio-mode) .chest-tray { left: auto; right: 12px; }
 }
+/* And above a lesson's "Next", which is fixed to the bottom once a step is done. */
+body:has(.sl-nav--ready) .chest-tray { bottom: calc(92px + env(safe-area-inset-bottom)); }
