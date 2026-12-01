@@ -19,13 +19,12 @@
 const test = require('node:test');
 const assert = require('node:assert');
 
-const { PAGES, pageSchema } = require('./generate-static-seo.js');
+const { PAGES, pageSchema, h2Texts } = require('./generate-static-seo.js');
 
 const COMPARISONS = PAGES.filter((page) => Array.isArray(page.comparesOptions));
 
 function headings(page) {
-  return [...String(page.bodyHtml || '').matchAll(/<h2>(.*?)<\/h2>/g)]
-    .map((match) => match[1].replace(/<[^>]+>/g, '').trim());
+  return h2Texts(page.bodyHtml);
 }
 
 test('there are comparison pages to check', () => {

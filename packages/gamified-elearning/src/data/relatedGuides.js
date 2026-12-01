@@ -25,8 +25,8 @@
 export const GUIDES_BY_ROUTE = {
   '/': ['after-scratch', 'best-coding-platforms-for-kids', 'ai-built-it-now-edit-it', 'free-coding-for-kids'],
   '/coding-for-kids': ['after-scratch', 'best-coding-platforms-for-kids', 'what-did-my-kid-learn', 'coding-for-kids-by-age'],
-  '/learn-python-for-kids': ['after-scratch'],
-  '/lessons': ['after-scratch', 'free-coding-for-kids'],
+  '/learn-python-for-kids': ['python-courses-for-kids', 'after-scratch'],
+  '/lessons': ['after-scratch', 'free-coding-for-kids', 'python-courses-for-kids'],
   '/build': ['first-browser-game', 'publish-first-project'],
   '/builder': ['ai-builder-you-can-edit', 'publish-first-project', 'website-builders-for-kids'],
   '/ai-website-builder-for-kids': ['website-builders-for-kids', 'ai-builder-you-can-edit', 'ai-built-it-now-edit-it'],
@@ -113,6 +113,7 @@ export const GUIDE_LABELS = {
   "coding-for-kids-by-age": "Which coding tool suits my child's age?",
   "best-coding-platforms-for-kids": "Which coding platform should my child use?",
   "website-builders-for-kids": "Which website builder can my child use?",
+  "python-courses-for-kids": "Which Python course should my child take?",
 };
 
 /** The guides a route links to, as { href, label }. */

@@ -73,10 +73,18 @@ const COMPETITOR_PRICES = {
   },
   'Create & Learn': {
     source: 'https://www.create-learn.us/pricing',
-    // Re-read 13 November 2026: unchanged.
-    checked: '2026-11-13',
+    // Re-read 13 and 27 November 2026: unchanged.
+    checked: '2026-11-27',
     note: 'A free one-hour intro class, then 94.50 for four 55-minute group sessions (down from 105) or 240.00 for four 1:1 sessions (down from 260). The homepage shows no prices; this is the pricing page.',
     prices: [94.50, 240.00],
+  },
+  CodeWizardsHQ: {
+    source: 'https://www.codewizardshq.com/pricing/',
+    // Read 27 November 2026. Python courses for ages 9 to 10 (Wizard Level
+    // II) and the middle school program's first level.
+    checked: '2026-11-27',
+    note: 'Per course: 499 paid once, or 179 a month for three months. Money-back guarantee for four full sessions.',
+    prices: [499, 179],
   },
   Codecademy: {
     source: 'https://www.codecademy.com/pricing',

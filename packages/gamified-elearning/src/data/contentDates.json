@@ -72,8 +72,8 @@
     "date": "2026-11-20"
   },
   "/guide": {
-    "hash": "f0733c131a870b7c",
-    "date": "2026-11-26"
+    "hash": "8614a92f147bf194",
+    "date": "2026-12-01"
   },
   "/guide/after-scratch": {
     "hash": "b9b161b0f371fc36",
@@ -126,6 +126,10 @@
   "/guide/publish-first-project": {
     "hash": "a57af37dd92cffde",
     "date": "2026-11-20"
+  },
+  "/guide/python-courses-for-kids": {
+    "hash": "fbf263c4de401335",
+    "date": "2026-12-01"
   },
   "/guide/replit-teams-for-education-shut-down": {
     "hash": "8385437cf9f251dc",

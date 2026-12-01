@@ -4,7 +4,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const { PAGES, renderRouteDocument, pageSchema } = require('./generate-static-seo');
+const { PAGES, renderRouteDocument, pageSchema, h2Texts } = require('./generate-static-seo');
 
 const TEMPLATE = `<!doctype html><html><head>
   <title>Home</title>
@@ -771,9 +771,7 @@ test('every compared option is a heading that really exists on the page', () => 
   for (const guide of loadGuidePages()) {
     if (!guide.comparesOptions) continue;
     const page = PAGES.find((entry) => entry.route === `/guide/${guide.slug}`);
-    const headings = [...String(page.bodyHtml || '').matchAll(/<h2>(.*?)<\/h2>/g)].map((m) =>
-      m[1].replace(/<[^>]+>/g, '').trim()
-    );
+    const headings = h2Texts(page.bodyHtml);
     for (const option of guide.comparesOptions) {
       assert.ok(
         headings.includes(option),

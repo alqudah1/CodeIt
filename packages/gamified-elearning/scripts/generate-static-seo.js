@@ -590,6 +590,26 @@ const QUESTION_SECTION = /questions?\b/i;
 // three guides produced no FAQPage schema because of that one character.
 const BOLD_QUESTION = /^\*\*\s*(?:\d+\.\s*)?["'\u201c\u2018]?(.+?\?)["'\u201d\u2019]?\s*\*\*\s*(.*)$/;
 
+/**
+ * The text of each <h2> in rendered HTML, with entities decoded.
+ *
+ * "Create & Learn" renders as "Create &amp; Learn", so a heading compared as
+ * raw HTML never matched the name a guide declares in comparesOptions, and the
+ * option fell out of the ItemList (1 December 2026).
+ */
+function h2Texts(html) {
+  return [...String(html || '').matchAll(/<h2>(.*?)<\/h2>/g)].map((match) =>
+    match[1]
+      .replace(/<[^>]+>/g, '')
+      .replace(/&quot;/g, '"')
+      .replace(/&#39;|&#x27;/g, "'")
+      .replace(/&lt;/g, '<')
+      .replace(/&gt;/g, '>')
+      .replace(/&amp;/g, '&')
+      .trim()
+  );
+}
+
 function plainText(markdown) {
   return String(markdown)
     .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')
@@ -2047,8 +2067,7 @@ function pageSchema(page) {
   // beside them, so a section renamed or removed cannot leave a stale entry
   // behind claiming the page still compares something it does not.
   if (page.comparesOptions) {
-    const headings = [...String(page.bodyHtml || '').matchAll(/<h2>(.*?)<\/h2>/g)]
-      .map((match) => match[1].replace(/<[^>]+>/g, '').trim())
+    const headings = h2Texts(page.bodyHtml)
       .filter((heading) => page.comparesOptions.includes(heading));
 
     if (headings.length) {
@@ -2349,6 +2368,7 @@ module.exports = {
   HOME_PICKS,
   guideFaqs,
   plainText,
+  h2Texts,
   statedPrices,
   declaredPrices,
   unaccountedPrices,
