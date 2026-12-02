@@ -25,7 +25,11 @@ import '../../ds/Examples.css';
 import './Parent.css';
 
 /** The headline, from the week's count and the child's name. */
-export function headlineFor(name, weekCount) {
+export function headlineFor(name, weekCount, lessonsThisWeek = 0, lessonNow = null) {
+  // A week spent on the Python lessons is not a week of nothing. The same
+  // words the weekly email uses.
+  if (!weekCount && lessonsThisWeek > 0) return `${name} finished ${lessonsThisWeek} Python ${lessonsThisWeek === 1 ? 'lesson' : 'lessons'} this week.`;
+  if (!weekCount && lessonNow) return `${name} is working on Lesson ${lessonNow.id}.`;
   if (!weekCount) return `${name} has not built this week yet.`;
   return `${name} made ${weekCount} ${weekCount === 1 ? 'game' : 'games'} this week.`;
 }
@@ -153,7 +157,7 @@ export default function Parent() {
               </div>
             )}
             <div className="ci-ey">This week</div>
-            <h1 className="ci-h1 pa__h1">{ev && !ev.error ? headlineFor(name, ev.weekCount) : `${name}'s week.`}</h1>
+            <h1 className="ci-h1 pa__h1">{ev && !ev.error ? headlineFor(name, ev.weekCount, ev.lessonsThisWeek, ev.lessonNow) : `${name}'s week.`}</h1>
             <div className="pa__grid">
               <section className="pa__left">
                 <div className="ci-blk ci-blk--paper pa__made ci-rise">
@@ -232,7 +236,9 @@ export default function Parent() {
                 )}
                 {note && <p className="pa__note" role="status">{note}</p>}
                 <Link to="/profile#family-controls" className="pa__row">
-                  <span><b>Weekly email</b><small>{child.progressEmailsEnabled ? 'On. This page goes to your inbox each week.' : 'Off. Turn it on in family settings.'}</small></span>
+                  <span><b>Weekly email</b><small>{family.scheduledEmailsReady === false
+                    ? 'Paused on our side just now. Everything it would say is on this page.'
+                    : child.progressEmailsEnabled ? 'On. This page goes to your inbox each week.' : 'Off. Turn it on in family settings.'}</small></span>
                   <span className="pa__chev" aria-hidden="true">›</span>
                 </Link>
                 <Link to="/profile#family-controls" className="pa__row">

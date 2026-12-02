@@ -117,6 +117,12 @@ async function getFamilyStatus(userId) {
     // The page sends the first one itself (see Profile.js) and must not send
     // another every time it is opened.
     verificationRequested: Boolean(verificationRows[0]),
+    // Whether the weekly and monthly emails can go out at all. They need a
+    // variable on the host as well as an email service, and on 2 December
+    // 2026 the live site had the service and not the variable: no scheduled
+    // email had been sent, while this page told parents "On. This page goes
+    // to your inbox each week." The page now says so when they cannot.
+    scheduledEmailsReady: require('./studioReadiness').familyReadiness(process.env).scheduledEmails.ready,
     emailConfigured: Boolean(process.env.RESEND_API_KEY),
     noticeVersion: FAMILY_NOTICE_VERSION,
     ownProjects: ownProjects.map((p) => ({ id: p.id, title: p.title })),
@@ -540,6 +546,18 @@ async function getChildEvidence(adultUserId, childUserId) {
   // still has everything else.
   let lessonNow = null;
   let lessonsTotal = null;
+  let lessonsThisWeek = 0;
+  try {
+    // For the headline: a week of lessons and no games is not "has not built".
+    const [[recent]] = await db.query(
+      `SELECT COUNT(*) AS n FROM Student_Lesson_Progress
+        WHERE user_id = ? AND lesson_id >= ? AND lesson_id <= ? AND completed_at >= CURRENT_DATE - INTERVAL 7 DAY`,
+      [childUserId, FIRST_LESSON, LAST_LESSON]
+    );
+    lessonsThisWeek = Number(recent?.n) || 0;
+  } catch (error) {
+    console.error(`family evidence: this week's lessons could not be counted (${error.message})`);
+  }
   try {
     const [[count]] = await db.query('SELECT COUNT(*) AS n FROM lessons WHERE id >= ? AND id <= ?', [FIRST_LESSON, LAST_LESSON]);
     lessonsTotal = Number(count?.n) || null;
@@ -569,6 +587,7 @@ async function getChildEvidence(adultUserId, childUserId) {
     lessonsDone: lessons.map(lesson => ({ id: lesson.lesson_id, title: plainTitle(lesson.title) })),
     lessonNow,
     lessonsTotal,
+    lessonsThisWeek,
     understood: understood.map(row => {
       let skills = [];
       if (Array.isArray(row.skills)) skills = row.skills;

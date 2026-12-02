@@ -46,6 +46,11 @@ test('the words: headline and date', () => {
   expect(headlineFor('Maya', 0)).toBe('Maya has not built this week yet.');
   expect(headlineFor('Maya', 1)).toBe('Maya made 1 game this week.');
   expect(headlineFor('Maya', 3)).toBe('Maya made 3 games this week.');
+  // A week on the lessons is said as that, and games still lead when there are both.
+  expect(headlineFor('Maya', 0, 2)).toBe('Maya finished 2 Python lessons this week.');
+  expect(headlineFor('Maya', 0, 1)).toBe('Maya finished 1 Python lesson this week.');
+  expect(headlineFor('Maya', 0, 0, { id: 3 })).toBe('Maya is working on Lesson 3.');
+  expect(headlineFor('Maya', 2, 5)).toBe('Maya made 2 games this week.');
   expect(dayOf('2026-10-21T10:00:00Z')).toMatch(/Wednesday/);
   expect(dayOf(null)).toBe('');
 });
@@ -211,4 +216,16 @@ describe('the Python lessons on a parent\'s page', () => {
     expect(screen.queryByText('Lesson 2: T2')).toBeNull();
     expect(screen.getByText('And 2 before those.')).toBeInTheDocument();
   });
+});
+
+test('when the scheduled emails cannot go out, the page does not say one is coming', async () => {
+  global.fetch = jest.fn((url) => {
+    const u = String(url);
+    if (u.endsWith('/api/family')) return Promise.resolve({ ok: true, json: async () => ({ success: true, scheduledEmailsReady: false, children: [{ id: 4, username: 'maya', progressEmailsEnabled: true }] }) });
+    if (/\/evidence$/.test(u)) return Promise.resolve({ ok: true, json: async () => EVIDENCE });
+    return Promise.resolve({ ok: true, json: async () => ({}) });
+  });
+  mount({ user: { name: 'Mr Q', role: 'Educator' }, token: 't' });
+  expect(await screen.findByText('Paused on our side just now. Everything it would say is on this page.')).toBeInTheDocument();
+  expect(screen.queryByText(/goes to your inbox each week/)).toBeNull();
 });
