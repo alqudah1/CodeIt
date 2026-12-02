@@ -45,6 +45,13 @@ export function childActivityLine(child) {
   return parts.length ? parts.join(' · ') : 'Nothing yet. Their first game will show here.';
 }
 
+/** Whether a line on the family controls is good news or a fault. */
+export function isGoodNews(message) {
+  const text = String(message || '');
+  if (/could not|did not|invalid|expired|unavailable|try again|not connected|cannot/i.test(text)) return false;
+  return /confirmed|sent|created|saved|updated|deleted|turned (on|off)|changed/i.test(text);
+}
+
 export default function Profile() {
   const theme = useTheme();
   const plan = usePublicPlan();
@@ -702,7 +709,9 @@ export default function Profile() {
             </div>
 
             {familyLoading && <p className="profile-parent__message" role="status">Loading family controls…</p>}
-            {familyMessage && <p className="profile-parent__message" aria-live="polite">{familyMessage}</p>}
+            {/* Good news was in the colour of a fault: "Adult email confirmed"
+                read, at a glance, as something having gone wrong. */}
+            {familyMessage && <p className={`profile-parent__message${isGoodNews(familyMessage) ? ' is-good' : ''}`} aria-live="polite">{familyMessage}</p>}
 
             {!familyLoading && familyStatus && !familyStatus.emailVerified && (
               <div className="profile-family__verify">

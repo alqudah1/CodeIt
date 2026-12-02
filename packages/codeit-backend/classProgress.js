@@ -25,6 +25,13 @@ const time = (value) => {
   return Number.isFinite(at) ? at : 0;
 };
 const iso = (ms) => (ms ? new Date(ms).toISOString() : null);
+
+// Lessons 17 to 31 are titled in the database with a long dash ("While Loops
+// — Keep Going Until"). The lessons themselves say "While Loops. Keep Going
+// Until", and nothing this site publishes carries that dash. The rows are
+// left as they are; a title is tidied on its way to a teacher, a parent or
+// an email.
+const plainTitle = (title) => String(title || '').replace(/\s*[\u2014\u2013]\s*/g, '. ').trim();
 /** step_index counts from 0; a teacher counts from 1. */
 const stepNumber = (furthest) => (Number.isInteger(Number(furthest)) && Number(furthest) >= 0 ? Number(furthest) + 1 : 1);
 
@@ -42,7 +49,7 @@ const stepNumber = (furthest) => (Number.isInteger(Number(furthest)) && Number(f
  *   on step 4 had done two.
  */
 function lessonsByChild(doneRows = [], stepRows = [], titles = new Map()) {
-  const title = (id) => (titles instanceof Map ? titles.get(Number(id)) : titles[id]) || '';
+  const title = (id) => plainTitle((titles instanceof Map ? titles.get(Number(id)) : titles[id]) || '');
   const out = new Map();
   const child = (id) => {
     const key = Number(id);
@@ -80,7 +87,7 @@ const NOTHING = Object.freeze({ lessons: 0, lastLessonAt: null, now: null });
  * and the best score in each quiz taken.
  */
 function lessonsForChild(doneRows = [], stepRows = [], quizRows = [], titles = new Map()) {
-  const title = (id) => (titles instanceof Map ? titles.get(Number(id)) : titles[id]) || '';
+  const title = (id) => plainTitle((titles instanceof Map ? titles.get(Number(id)) : titles[id]) || '');
   const finished = new Map();
   for (const row of doneRows) {
     if (!isLesson(row.lesson_id)) continue;
@@ -152,4 +159,4 @@ async function stepRowsFor(query, ids, log = console.error) {
   }
 }
 
-module.exports = { FIRST_LESSON, LAST_LESSON, NOTHING, lessonsByChild, lessonsForChild, stepRowsFor };
+module.exports = { FIRST_LESSON, LAST_LESSON, NOTHING, lessonsByChild, lessonsForChild, plainTitle, stepRowsFor };

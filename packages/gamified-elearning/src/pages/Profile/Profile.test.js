@@ -391,3 +391,14 @@ describe('a new parent and the confirmation link', () => {
     expect(sends()).toBe(0);
   });
 });
+
+test('good news on the family controls is not in the colour of a fault', () => {
+  const { isGoodNews } = require('./Profile');
+  expect(isGoodNews('Adult email confirmed. You can now create a private learner profile.')).toBe(true);
+  expect(isGoodNews('We have sent a confirmation link to parent@example.com. Open it, then come back here to set up your child.')).toBe(true);
+  expect(isGoodNews('Private learner profile “maya” created. Use “Switch to learner” below to open their first project.')).toBe(true);
+  expect(isGoodNews('That confirmation link is invalid or expired. Send a new one below.')).toBe(false);
+  expect(isGoodNews('That did not go through. Please try again.')).toBe(false);
+  expect(isGoodNews('We could not load your family controls just now.')).toBe(false);
+  expect(isGoodNews('')).toBe(false);
+});

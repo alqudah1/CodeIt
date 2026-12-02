@@ -8,7 +8,7 @@ const { ready: progressReady } = require('./progressNotifications');
 const { planForSubscription, PLANS } = require('./entitlements');
 const { billingReadiness } = require('./billingReadiness');
 const { eraseLearner } = require('./learnerErasure');
-const { lessonsForChild, stepRowsFor, FIRST_LESSON, LAST_LESSON } = require('./classProgress');
+const { lessonsForChild, plainTitle, stepRowsFor, FIRST_LESSON, LAST_LESSON } = require('./classProgress');
 const {
   FAMILY_NOTICE_VERSION,
   validManagedPassword,
@@ -566,7 +566,7 @@ async function getChildEvidence(adultUserId, childUserId) {
       code: project.generated_code,
       updatedAt: project.updated_at,
     })),
-    lessonsDone: lessons.map(lesson => ({ id: lesson.lesson_id, title: lesson.title })),
+    lessonsDone: lessons.map(lesson => ({ id: lesson.lesson_id, title: plainTitle(lesson.title) })),
     lessonNow,
     lessonsTotal,
     understood: understood.map(row => {

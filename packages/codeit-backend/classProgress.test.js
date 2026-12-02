@@ -125,3 +125,13 @@ test('nobody to ask about means nothing is asked', async () => {
   assert.deepEqual(await stepRowsFor(async () => { asked += 1; return [[]]; }, [], () => {}), []);
   assert.equal(asked, 0);
 });
+
+test('a lesson title leaves here without the long dash the database stores it with', () => {
+  const { plainTitle } = require('./classProgress');
+  assert.equal(plainTitle('While Loops — Keep Going Until'), 'While Loops. Keep Going Until');
+  assert.equal(plainTitle('Hello Python'), 'Hello Python');
+  assert.equal(plainTitle(null), '');
+  const titles = new Map([[17, 'While Loops — Keep Going Until']]);
+  const one = lessonsForChild([{ lesson_id: 17, completed_at: '2026-11-01T10:00:00Z' }], [], [], titles);
+  assert.equal(one.finished[0].title, 'While Loops. Keep Going Until');
+});

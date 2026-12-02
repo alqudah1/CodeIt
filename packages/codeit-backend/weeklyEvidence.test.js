@@ -16,6 +16,7 @@ require.cache[require.resolve('./db')] = {
       const s = sql.replace(/\s+/g, ' ').trim();
       queries.push([s, params]);
       if (/FROM ai_projects WHERE user_id = \? AND created_at >= NOW\(\) - INTERVAL '7 days'/.test(s)) return [[{ id: 1, title: 'Carrot Rain', prompt: 'a bunny that catches carrots', project_type: 'game', public_id: 'pub1', is_public: 1 }, { id: 2, title: 'Star Dodge', prompt: 'x', project_type: 'game', public_id: 'pub2', is_public: 0 }]];
+      if (/JOIN lessons l ON l.id = lp.lesson_id/.test(s)) return [[{ lesson_id: 3, title: 'Strings' }, { lesson_id: 4, title: 'If statements' }]];
       if (/completed_at >= NOW\(\) - INTERVAL '7 days'/.test(s)) return [[{ lesson_id: 101 }]];
       if (/SELECT lesson_id FROM Student_Lesson_Progress WHERE user_id = \? AND lesson_id > \? AND lesson_id <= \?$/.test(s)) return [[{ lesson_id: 101 }, { lesson_id: 102 }]];
       if (/FROM understanding_records/.test(s)) return [[{ project_title: 'Carrot Rain', skills: '["how many times a loop runs"]' }]];
@@ -66,4 +67,39 @@ test('a quiet week has an honest headline and no padding; a name cannot inject m
   assert.ok(!email.html.includes('<b>Zed</b>'));
   assert.ok(!email.html.includes('Learned, in plain words'));
   assert.ok(email.html.includes('Next: <strong>Numbers</strong>'));
+});
+
+// ── The Python lessons ───────────────────────────────────────────────────────
+test('lessons finished this week are gathered, lessons only (never the powers stored beside them)', async () => {
+  const week = await gatherWeek(7);
+  assert.deepEqual(week.lessons, [{ id: 3, title: 'Strings' }, { id: 4, title: 'If statements' }]);
+  const asked = queries.filter(([s]) => /JOIN lessons l ON l.id = lp.lesson_id/.test(s)).pop();
+  assert.match(asked[0], /lp\.lesson_id >= 1 AND lp\.lesson_id <= \?/);
+  assert.equal(asked[1][0], 7);
+});
+
+test('a week of lessons and no games sends an email, and its headline says lessons, not "has not built"', () => {
+  const week = { projects: [], powers: [], understood: [], nextPower: null, lessons: [{ id: 3, title: 'Strings' }, { id: 4, title: '<b>If</b>' }] };
+  assert.equal(hasAnythingToSay(week), true);
+  const email = composeWeeklyEmail({ studentName: 'Maya', week, unsubscribeToken: 'tok' });
+  assert.equal(email.subject, 'Maya finished 2 Python lessons this week.');
+  assert.match(email.html, /Python lessons/);
+  assert.match(email.html, /Lesson 3: Strings/);
+  assert.ok(!email.html.includes('<b>If</b>'), 'a title cannot inject markup');
+  assert.match(email.text, /Python lessons finished: Lesson 3 \(Strings\), Lesson 4/);
+});
+
+test('one lesson is "1 Python lesson"; games still lead the headline when there are both', () => {
+  const one = composeWeeklyEmail({ studentName: 'Maya', week: { projects: [], powers: [], understood: [], nextPower: null, lessons: [{ id: 1, title: 'Hello Python' }] }, unsubscribeToken: 't' });
+  assert.equal(one.subject, 'Maya finished 1 Python lesson this week.');
+  const both = composeWeeklyEmail({ studentName: 'Maya', week: { projects: [{ title: 'Carrot Rain', prompt: 'x', publicId: null }], powers: [], understood: [], nextPower: null, lessons: [{ id: 1, title: 'Hello Python' }] }, unsubscribeToken: 't' });
+  assert.equal(both.subject, 'Maya made 1 game this week.');
+  assert.match(both.html, /Lesson 1: Hello Python/);
+});
+
+test('a week with nothing at all still sends nothing, and an old caller with no lessons list does not break', () => {
+  assert.equal(hasAnythingToSay({ projects: [], powers: [], understood: [], lessons: [] }), false);
+  assert.equal(hasAnythingToSay({ projects: [], powers: [], understood: [] }), false);
+  const email = composeWeeklyEmail({ studentName: 'Maya', week: { projects: [], powers: [], understood: [], nextPower: null }, unsubscribeToken: 't' });
+  assert.equal(email.subject, 'Maya has not built this week yet.');
 });

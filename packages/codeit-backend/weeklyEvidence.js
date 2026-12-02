@@ -15,6 +15,7 @@
 const pool = require('./db');
 const { escapeHtml } = require('./progressNotificationUtils');
 const { LESSON_BASE, POWERS, powerByLessonId } = require('./powers');
+const { plainTitle } = require('./classProgress');
 
 const SITE_URL = (process.env.PUBLIC_SITE_URL || 'https://codeitlearn.com').replace(/\/+$/, '');
 
@@ -60,6 +61,19 @@ async function gatherWeek(userId) {
     [userId]
   ).catch(() => [[]]);
 
+  // The Python lessons finished this week. They were not here: a child who
+  // did five lessons and built nothing had "nothing to say", so their parent
+  // got no email at all that week, and one who did both got an email that
+  // left the lessons out (2 December 2026, after the parent page was found
+  // to have the same gap).
+  const [lessonRows] = await pool.query(
+    `SELECT lp.lesson_id, l.title
+       FROM Student_Lesson_Progress lp JOIN lessons l ON l.id = lp.lesson_id
+      WHERE lp.user_id = ? AND lp.lesson_id >= 1 AND lp.lesson_id <= ? AND lp.completed_at >= NOW() - INTERVAL '7 days'
+      ORDER BY lp.lesson_id ASC`,
+    [userId, LESSON_BASE]
+  ).catch(() => [[]]);
+
   const doneAll = new Set((allPowerRows || []).map(r => Number(r.lesson_id)));
   const nextPower = POWERS.find(p => !doneAll.has(LESSON_BASE + p.n)) || null;
   return {
@@ -70,11 +84,12 @@ async function gatherWeek(userId) {
     powers: (powerRows || []).map(r => powerByLessonId(r.lesson_id)).filter(Boolean).map(p => ({ name: p.name, does: p.does })),
     nextPower: nextPower ? { name: nextPower.name, does: nextPower.does } : null,
     understood: (understood || []).map(row => ({ projectTitle: row.project_title, skills: parseSkills(row.skills) })),
+    lessons: (lessonRows || []).map(row => ({ id: Number(row.lesson_id), title: plainTitle(row.title) })),
   };
 }
 
 function hasAnythingToSay(week) {
-  return week.projects.length + week.powers.length + week.understood.length > 0;
+  return week.projects.length + week.powers.length + week.understood.length + (week.lessons || []).length > 0;
 }
 
 const EY = 'color:#C45E00;font-weight:800;font-size:11px;text-transform:uppercase;letter-spacing:.12em;margin:0 0 6px';
@@ -85,7 +100,14 @@ function composeWeeklyEmail({ studentName, week, unsubscribeToken }) {
   const safeName = escapeHtml(name);
   const unsubscribeUrl = `${SITE_URL}/api/progress-notifications/unsubscribe/${unsubscribeToken}`;
   const n = week.projects.length;
-  const headline = n === 0 ? `${name} has not built this week yet.` : `${name} made ${n} ${n === 1 ? 'game' : 'games'} this week.`;
+  const lessons = week.lessons || [];
+  const k = lessons.length;
+  // A week of lessons and no games is not "has not built": say what they did.
+  const headline = n > 0
+    ? `${name} made ${n} ${n === 1 ? 'game' : 'games'} this week.`
+    : k > 0
+      ? `${name} finished ${k} Python ${k === 1 ? 'lesson' : 'lessons'} this week.`
+      : `${name} has not built this week yet.`;
 
   const blocks = [];
   const text = [headline];
@@ -115,6 +137,16 @@ function composeWeeklyEmail({ studentName, week, unsubscribeToken }) {
         <ul style="margin:0;padding-left:20px;font-size:16px;line-height:1.5">${learned.map(l => `<li>${escapeHtml(l)}</li>`).join('')}</ul>
       </div>`);
     text.push('Learned: ' + learned.join('; '));
+  }
+
+  if (k) {
+    blocks.push(`
+      <div style="padding:18px 20px;border-radius:20px;background:#FFFDFA;border:1px solid #EADBCB;margin:0 0 12px">
+        <p style="${EY}">Python lessons</p>
+        <div style="font-size:16px;margin:0 0 6px"><strong>${k}</strong> finished this week.</div>
+        <ul style="margin:0;padding-left:20px;font-size:16px;line-height:1.5">${lessons.map(l => `<li>Lesson ${l.id}${l.title ? `: ${escapeHtml(l.title)}` : ''}</li>`).join('')}</ul>
+      </div>`);
+    text.push('Python lessons finished: ' + lessons.map(l => `Lesson ${l.id}${l.title ? ` (${l.title})` : ''}`).join(', '));
   }
 
   if (week.nextPower) {
