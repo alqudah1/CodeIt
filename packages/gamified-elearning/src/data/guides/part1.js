@@ -277,9 +277,10 @@ CodeIt's studio has a starter written for exactly this crossing: **Cat and mouse
     title: "Hour of Code 2026 Alternative: One Class, No Student Logins",
     description: "CS Education Week is 7 to 11 December 2026. One free class period on school Chromebooks: no student emails or passwords, and each child makes a game and changes its code. Plus the official Hour of AI catalog.",
     h1: "A coding hour for CS Education Week, with no student logins",
-    lastVerified: "2026-11-26",
+    lastVerified: "2026-12-02",
     targetQueries: [
       "hour of code 2026",
+      "hour of code 2026 activities",
       "hour of code alternative",
       "hour of code activity no login",
       "hour of code activities chromebook",
@@ -295,6 +296,29 @@ CodeIt is not an official Hour of Code or Hour of AI activity and is not affilia
 ## When CS Education Week 2026 is
 
 The Hour of AI site gives CS Education Week as 7 to 11 December 2026 (checked again on 26 November), and new activities launched there on 16 November. Activities there are free and, in its words, "available year-round", so nothing stops you running an hour in January.
+
+## Hour of Code 2026 activities, by age
+
+The [official catalog](https://hourofai.org/en-US/activities) now holds both kinds: classic coding activities under [Hour of Code](https://hourofai.org/en-US/activities?cat=hour-of-code), and activities about AI under Hour of AI, each a filter at the top of the catalog. A few from each, with the makers and ages the catalog gives, read on 2 December 2026:
+
+**Hour of Code, writing code**
+
+- **Hello World** by CodeAI, ages 6 to 18.
+- **Make a Flappy game** by CodeAI, ages 6 to 18.
+- **Minecraft Hour of Code** by Mojang, Microsoft and CodeAI, ages 6 to 18.
+- **Spreading Kindness with Scratch and Gitanjali Rao** by the Scratch Foundation, ages 6 to 18.
+- **Acceleration City** by Carnegie Mellon Robotics Academy, ages 6 to 12.
+- **Creative Coding in Python** by imagi, ages 6 to 12.
+- **Long Live Wakanda** by Microsoft, ages 13 to 18.
+
+**Hour of AI, learning how AI works**
+
+- **Machines All Around Us** by Day of AI, ages 8 and under.
+- **Field Agent** by Minecraft Education, ages 9 to 12.
+- **AI Quests** by Google, ages 9 to 18.
+- **AI HackStack: Cybersecurity Mystery** by CodeCombat, ages 9 to 18.
+
+The catalog filters by age, programming language, length and classroom technology, which is the quickest way to find one that fits your room.
 
 ## Why the login is usually the hard part
 
@@ -346,7 +370,7 @@ What the hour does show is the difference between a child who got a result from 
 
 **What do I need on the day?** A projector, a device per child or per pair, and codeitlearn.com allowed on the network. Try it on one Chromebook the day before.
 
-*Last verified: 15 November 2026 against hourofai.org and CodeIt's own class and lesson plan code. The week's dates checked again on 26 November 2026.*`,
+*Last verified: 15 November 2026 against hourofai.org and CodeIt's own class and lesson plan code. The week's dates checked again on 26 November 2026, and the catalog activities on 2 December 2026.*`,
   },
 ];
 
