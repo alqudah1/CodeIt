@@ -322,7 +322,11 @@ We build **CodeIt** (codeitlearn.com), a browser-based studio built for ages 8 t
     // price guards can see them. Same reason as after-scratch: bare dollar
     // amounts were invisible to the guard.
     quotedPrices: ["US$8", "US$13", "US$24.99", "US$119.99", "US$199.99", "US$94.50", "US$240.00"],
-    title: "What Happened to Juni Learning",
+    // Retitled 2 December 2026. Search Console, 28 days: "juni learning" 80
+    // impressions at 7.4, 3 clicks; "juni learning closing" and "what
+    // happened to juni" too. The person searching the name is looking for
+    // Juni and finding it gone; the old title did not say that it was.
+    title: "Juni Learning Ended Its Kids Coding Classes: What Happened",
     description: "Juni Learning sunset its 1:1 kids coding tutoring and consolidated onto Acely, its own test-prep spinout. What that means and where families went next.",
     h1: "What Happened to Juni Learning",
     lastVerified: "2026-11-20",

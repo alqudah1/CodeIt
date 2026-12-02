@@ -176,7 +176,11 @@ We wrote this page because the facts were being reported wrongly, specifically t
   {
     slug: "replit-teams-for-education-shut-down",
     relatedLessons: [1, 9],
-    title: "Replit Teams for Education Shut Down",
+    // Retitled 2 December 2026. Search Console, 28 days: 358 impressions at
+    // 5.5 and 1 click, mostly teachers searching for Replit in a classroom.
+    // The old title said only that it shut; the page also says where classes
+    // went, which is what they want.
+    title: "Replit Teams for Education Shut Down: Where Classes Moved",
     description: "Replit discontinued Teams for Education on 1 August 2024 and it has not come back. Replit itself still operates. Where teachers moved next.",
     h1: "Replit Teams for Education Shut Down",
     lastVerified: "2026-11-20",
