@@ -362,6 +362,10 @@ What the hour does show is the difference between a child who got a result from 
 
 ## Common questions
 
+**When is Hour of Code 2026?** During CS Education Week, 7 to 11 December 2026, by the Hour of AI site. The activities stay available all year, so an hour in January counts just as much.
+
+**Is the Hour of Code still happening?** Yes, under a new name. CodeAI, the organisation that used to be Code.org, now runs it as the Hour of AI, and the classic Hour of Code activities are still in the same catalog under their own filter.
+
 **Does it cost anything?** No. Classes are free, and there is no school or district plan to buy.
 
 **Do I need to know how to code?** No. The plan tells you what to say at each minute, and the power walks each child through its one line.
