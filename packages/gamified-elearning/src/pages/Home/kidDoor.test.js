@@ -26,9 +26,9 @@ beforeEach(() => {
   global.fetch = jest.fn(() => Promise.resolve({ ok: true, json: async () => ({ projects: [] }) }));
 });
 
-test('a first visit is unchanged: Python first, no game door', () => {
+test('a first visit: the game box leads, and there is no second game door', () => {
   render(<Home />);
-  expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Write your first Python program.');
+  expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Say a game. Get a game.');
   expect(screen.queryByText('Make a game like that one.')).toBeNull();
   expect(screen.getAllByLabelText('What do you want to build?')).toHaveLength(1);
 });

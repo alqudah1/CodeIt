@@ -22,6 +22,7 @@ import RecentProjects from "./RecentProjects";
 import FounderNote from "./FounderNote";
 import Evidence from "./Evidence";
 import TryPython from "./TryPython";
+import LiveFrame from "./LiveFrame";
 import AvatarInGame from "./AvatarInGame";
 import { listProjects, migrateLegacyDraft } from "../../utils/projectShelf";
 import { nextGuestLesson } from "../../utils/guestLessons";
@@ -209,17 +210,21 @@ export default function Home() {
                   Welcome back. Your work is right here.
                 </h1>
               ) : (
-                /* "Make a real game. Then see the code inside it." led this
-                   page for months, and the first section under it was the AI
-                   studio: describe an idea and we make it. That is precisely
-                   the sentence a parent worried the computer does the work for
-                   their child is scanning for a reason to leave.
-                   The two strongest things this site owns answer that worry
-                   directly: lesson 1 and the playground both open with no
-                   account and neither has any AI in it. They lead now. */
+                /* The game box leads (the owner's decision, 7 December 2026,
+                   after the case study: "the input is the first thing on
+                   every entry page"). For months this headline was "Write
+                   your first Python program", with the builder second, introduced
+                   as an optional extra, on the reasoning that a
+                   parent worried about AI should meet the lessons first. A
+                   child who arrives here wants to make something, and the
+                   product's one moment is their sentence becoming a game.
+                   The second line carries what that worry needs to hear: the
+                   code is open and theirs to change. The Python lessons are
+                   the next section down, with the editor running on the
+                   page, and they still open with no account and no AI. */
                 <h1 id="studio-title">
-                  Write your first Python program.
-                  <span>Run it. Make the message yours.</span>
+                  Say a game. Get a game.
+                  <span>Then open the code and make it yours.</span>
                 </h1>
               )}
               <YourShelf
@@ -233,15 +238,39 @@ export default function Home() {
                   same idea three times, stacked, before a single button. One
                   claim. The headline is it. */}
 
-              <Evidence />
+              {/* First visit: the box, on the first screen, before anything
+                  else can be pressed. Somebody with work on the shelf has the
+                  shelf here instead and finds the box one section down. */}
+              {!shelf.length && !fromGame && (
+              <form className="say ci-blk ci-blk--ink" onSubmit={startHeroIdea}>
+                <label htmlFor="studio-hero-idea" className="say__label">
+                  What do you want to build?
+                </label>
+                <div className="say__row">
+                  <input
+                    ref={ideaInputRef}
+                    id="studio-hero-idea"
+                    value={heroIdea}
+                    onChange={(event) => setHeroIdea(event.target.value)}
+                    placeholder="a ship that shoots asteroids and they get faster"
+                    maxLength={240}
+                    autoComplete="off"
+                  />
+                  <button type="submit" className="ci-btn">
+                    Build it <span aria-hidden="true">→</span>
+                  </button>
+                </div>
+                <div className="say__chips" aria-label="Try one of these">
+                  {SAY_IDEAS.map((idea) => (
+                    <button type="button" key={idea} className="ci-chip" onClick={() => { setHeroIdea(idea); ideaInputRef.current?.focus(); }}>{idea}</button>
+                  ))}
+                </div>
+                <p className="say__fine">No account to try it. Publishing asks for a first name and a class code or a parent.</p>
+              </form>
+              )}
 
-              {/* Two doors, both of which open on a real thing with no
-                  account: lesson 1 is a written lesson with a Python editor in
-                  it, and the playground is eleven templates and a Run button.
-                  "See how it works" used to sit here, which is an invitation to
-                  read further down a page rather than to use the product. */}
-              {/* One orange primary, one plain text link. Three identical
-                  stacked blocks told a parent nothing about which to press. */}
+              {shelf.length > 0 && <Evidence />}
+
               <div className="studio-hero__actions">
                 {latestProject && (
                   <Link
@@ -252,24 +281,31 @@ export default function Home() {
                     Continue {latestProject.title} <span aria-hidden="true">→</span>
                   </Link>
                 )}
+                {/* The lessons, one press from the first screen, as a quiet
+                    link beside the box when the box leads and as the button
+                    when there is a shelf above it. */}
                 {!latestProject && (
                   <Link
                     to={carryOn ? `/lesson/${carryOn}` : "/lesson/1"}
-                    className="studio-button studio-button--primary"
-                    data-cta={carryOn ? "hero-carry-on" : "hero-lesson-one"}
+                    className={shelf.length ? "studio-button studio-button--primary" : "studio-hero__textlink"}
+                    data-cta={shelf.length ? (carryOn ? "hero-carry-on" : "hero-lesson-one") : "hero-python-link"}
                     onClick={() => trackEvent("landing_cta_click", carryOn ? "hero-carry-on" : "hero-lesson-one")}
                   >
-                    {carryOn ? `Carry on with Lesson ${carryOn}` : "Start your first Python lesson"} <span aria-hidden="true">→</span>
+                    {shelf.length
+                      ? (carryOn ? `Carry on with Lesson ${carryOn}` : "Start your first Python lesson")
+                      : (carryOn ? `Or carry on with Python: Lesson ${carryOn}` : "Or start with Python: Lesson 1, no account")}{" "}<span aria-hidden="true">→</span>
                   </Link>
                 )}
-                <Link
-                  to="/playground"
-                  className="studio-hero__textlink"
-                  data-cta="hero-playground"
-                  onClick={() => trackEvent("landing_cta_click", "hero-playground")}
-                >
-                  Explore Python templates
-                </Link>
+                {shelf.length > 0 && (
+                  <Link
+                    to="/playground"
+                    className="studio-hero__textlink"
+                    data-cta="hero-playground"
+                    onClick={() => trackEvent("landing_cta_click", "hero-playground")}
+                  >
+                    Explore Python templates
+                  </Link>
+                )}
               </div>
               {/* A row of pills reading "31 lessons · 21 projects · No account
                   needed" sat here. A number invites a comparison, and this is
@@ -293,7 +329,15 @@ export default function Home() {
                 thing is what you show when you cannot show the thing. */}
             {/* Keep the live demonstration aligned with the Python introduction. */}
             <div className="studio-hero__visual">
-              {!shelf.length && <TryPython />}
+              {/* A game, running. The Python editor
+                  that stood here is the next section's centrepiece. */}
+              {!shelf.length && firstGame && (
+                <Link className="studio-hero__game" to={`/builder?start=${firstGame.id}`} onClick={() => trackEvent("landing_cta_click", "starter")} aria-label={`${firstGame.label}. Open it and change it`}>
+                  <LiveFrame className="studio-hero__gameframe" code={firstGame.html || firstGame.code} title={`${firstGame.label}, running`} />
+                  {/* Not "made from one sentence": this one is a starter, written by hand. */}
+                  <span className="studio-hero__gamecap">{firstGame.label}, already running. <b>Open it and change it</b> <span aria-hidden="true">→</span></span>
+                </Link>
+              )}
               {/* Pixel used to stand here, bottom right, overlapping the code.
                   The child never sees this page; they land in the studio or a
                   lesson. This page is read by the adult deciding whether to let
@@ -303,23 +347,56 @@ export default function Home() {
             </div>
           </section>
 
-          {/* ── Second, not first ────────────────────────────────────────────
-              These three cards and the idea box are the AI studio, and they led
-              this page. They are genuinely good and they are not the reason a
-              parent should trust us, so they come after the part a parent can
-              check. Everything in this section is optional; nothing above it
-              touches the AI. */}
+          {/* ── The Python lessons, second, with the real editor ─────────────
+              Lesson 1 and the playground open with no account and neither
+              has any AI in it. That is what a parent can check, so it is said
+              here in words and shown with a real editor running real Python
+              in this page. */}
+          {!shelf.length && (
+            <section className="studio-python" aria-labelledby="studio-python-title">
+              <div className="studio-python__copy">
+                <p className="studio-kicker">The lessons: real Python</p>
+                <h2 id="studio-python-title">Write your first Python program.</h2>
+                <p>Run it. Make the message yours. Step-by-step lessons, each one typed by the learner, with no AI in the lessons or the playground.</p>
+                <Evidence />
+                <div className="studio-hero__actions">
+                  <Link
+                    to={carryOn ? `/lesson/${carryOn}` : "/lesson/1"}
+                    className="studio-button studio-button--primary"
+                    data-cta={carryOn ? "hero-carry-on" : "hero-lesson-one"}
+                    onClick={() => trackEvent("landing_cta_click", carryOn ? "hero-carry-on" : "hero-lesson-one")}
+                  >
+                    {carryOn ? `Carry on with Lesson ${carryOn}` : "Start your first Python lesson"} <span aria-hidden="true">→</span>
+                  </Link>
+                  <Link
+                    to="/playground"
+                    className="studio-hero__textlink"
+                    data-cta="hero-playground"
+                    onClick={() => trackEvent("landing_cta_click", "hero-playground")}
+                  >
+                    Explore Python templates
+                  </Link>
+                </div>
+              </div>
+              <div className="studio-python__editor">
+                <TryPython />
+              </div>
+            </section>
+          )}
+
           <section className="studio-make" aria-labelledby="studio-make-title">
             <div className="studio-section-heading">
-              <p className="studio-kicker">A different activity: JavaScript games</p>
-              <h2 id="studio-make-title">Say a game. Get a game.</h2>
-              <p>Type a sentence and a browser game is playing about two seconds later, with its code open underneath. The step-by-step lessons teach Python; this is the optional builder.</p>
+              <p className="studio-kicker">{shelf.length ? "Make another" : "No idea yet?"}</p>
+              <h2 id="studio-make-title">{shelf.length ? "Say a game. Get a game." : "Start from a game. It opens now."}</h2>
+              <p>{shelf.length
+                ? "Type a sentence and a browser game is playing about two seconds later, with its code open underneath."
+                : "Each of these is already running when it opens, with its code underneath. Change one thing and it is yours."}</p>
             </div>
 
             {/* The builder, on the page. It used to sit folded under "Or type
                 your own idea", behind three starter cards: the thing the site
                 does best was the one thing a visitor had to go looking for. */}
-            {!(fromGame && !shelf.length) && (
+            {shelf.length > 0 && (
             <form className="say ci-blk ci-blk--ink" onSubmit={startHeroIdea}>
               <label htmlFor="studio-hero-idea" className="say__label">
                 What do you want to build?

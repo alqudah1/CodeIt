@@ -42,7 +42,13 @@ jest.mock('../../utils/trackEvent', () => ({ trackEvent: jest.fn() }));
 
 const read = (rel) => fs.readFileSync(path.join(__dirname, rel), 'utf8');
 
-describe('the home page leads with the part that has no AI in it', () => {
+// 7 December 2026: the owner's decision, after the case study, is that the
+// game box leads the home page ("the input is the first thing on every entry
+// page"). The lessons are the next section, with the same live editor and the
+// same two doors, and the header still points at the playground. What these
+// tests keep is that the part with no AI in it is on the page, complete, and
+// one press from the first screen.
+describe('the game box leads, and the part with no AI in it comes straight after', () => {
   beforeEach(() => { mockAuth = { user: null, token: null }; sessionStorage.clear(); });
   afterEach(() => { delete global.fetch; });
 
@@ -54,8 +60,13 @@ describe('the home page leads with the part that has no AI in it', () => {
     // First-use review (11 September): the headline is the first thing a
     // family will do, in Python, and the primary button says the same.
     render(<Home />);
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(/Write your first Python program/);
-    expect(screen.queryByText(/No AI in the lessons or the playground/)).not.toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Say a game. Get a game.Then open the code and make it yours.');
+    // The box is in the hero, and the lessons are one press from it.
+    expect(screen.getAllByLabelText('What do you want to build?')).toHaveLength(1);
+    expect(screen.getByRole('button', { name: /Build it/ })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /Or start with Python: Lesson 1, no account/ })).toHaveAttribute('href', '/lesson/1');
+    // The lessons section: its own heading, one orange button, one text link.
+    expect(screen.getByRole('heading', { level: 2, name: 'Write your first Python program.' })).toBeInTheDocument();
     const lesson = screen.getByRole('link', { name: /Start your first Python lesson/ });
     expect(lesson).toHaveAttribute('href', '/lesson/1');
     expect(lesson.className).toMatch(/studio-button--primary/);
@@ -76,16 +87,23 @@ describe('the home page leads with the part that has no AI in it', () => {
     expect(screen.getByRole('link', { name: 'Next lesson' })).toHaveAttribute('href', '/lessons');
   });
 
-  test('the studio is not the first thing on the page', () => {
-    // The live Python editor is the hero's demonstration; the JavaScript games
-    // and the avatar demo come after it, under their own honest heading.
+  test('the order of the page: the box, a game running, the Python editor, then the starter games', () => {
     const source = read('Home.js');
-    const hero = source.indexOf('<TryPython />');
-    const studio = source.indexOf('A different activity: JavaScript games');
+    const headline = source.indexOf('Say a game. Get a game.');
+    const game = source.indexOf('studio-hero__gameframe');
+    const python = source.indexOf('<TryPython />');
     const avatar = source.indexOf('<AvatarInGame />');
-    expect(hero).toBeGreaterThan(-1);
-    expect(studio).toBeGreaterThan(hero);
-    expect(avatar).toBeGreaterThan(studio);
+    expect(headline).toBeGreaterThan(-1);
+    expect(game).toBeGreaterThan(headline);
+    expect(python).toBeGreaterThan(game);
+    expect(avatar).toBeGreaterThan(python);
+    // The builder is no longer introduced as "a different activity".
+    expect(source).not.toContain('A different activity');
+  });
+
+  test('the lessons section says, once, that there is no AI in them', () => {
+    render(<Home />);
+    expect(screen.getAllByText(/no AI in the lessons or the playground/)).toHaveLength(1);
   });
 
   test('a visitor can run Python without leaving the page', () => {

@@ -49,7 +49,9 @@ const SCREENS = [
   // them. That is what a new visitor came for, so that is what is measured.
   // The hero's demonstration is the live Python editor (first-use review, 11
   // September); the avatar demo moved down to the JavaScript games.
-  { name: 'home (new)',       url: '/',         want: '.studio-hero__actions, .tryp', came: 'the two doors and the live Python editor', union: true },
+  // The game box leads the home page since 7 December 2026 (it was the two
+  // Python doors and the live editor before that).
+  { name: 'home (new)',       url: '/',         want: '.studio-hero .say', came: 'the box you type a game into' },
   // Both, unioned: a returning child's shelf and the three starters under it
   // are one thing — places to go and make or play something. Counting the
   // starters as competition for the shelf would call the page's second-best

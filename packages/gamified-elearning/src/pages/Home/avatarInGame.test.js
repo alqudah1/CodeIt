@@ -56,7 +56,7 @@ describe('the avatar has a job, and the site says so', () => {
     const home = read('Home.js');
     expect(home).toMatch(/<AvatarInGame \/>/);
     expect(home.indexOf('<AvatarInGame />')).toBeGreaterThan(home.indexOf('<TryPython />'));
-    expect(home.indexOf('<AvatarInGame />')).toBeGreaterThan(home.indexOf('A different activity: JavaScript games'));
+    expect(home.indexOf('<AvatarInGame />')).toBeGreaterThan(home.indexOf('id="studio-make-title"'));
   });
 
   test('/character tells the child what the avatar is for', () => {

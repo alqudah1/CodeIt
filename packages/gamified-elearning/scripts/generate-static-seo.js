@@ -1451,7 +1451,10 @@ const HOME_PAGE = {
   // different headline from the page a person sees is the one kind of drift
   // worth avoiding at any SEO cost. "Website" is retained because it is what
   // the page has been indexed under.
-  h1: 'Write your first Python program. Run it. Make the message yours.',
+  // 7 December 2026: the app's home page now leads with the game box (the
+  // owner's decision), so this follows it. The title and description in
+  // pageMeta.js are untouched.
+  h1: 'Say a game. Get a game. Then open the code and make it yours.',
   intro:
     'Start with a free Python lesson: run a program and change its message. Separately, the studio lets learners play and customize browser games made with HTML, CSS and JavaScript, with optional AI project building.',
   detail:
