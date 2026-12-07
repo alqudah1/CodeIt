@@ -304,6 +304,7 @@ function capital(word) {
 }
 
 /** A name for the game from the child's own words: "Samosa Dodge", "Pizza Catch". */
+const LITTLE_WORDS = /^(the|and|but|for|with|that|this|you|are|can|want|wanna|make|build|create|please|game|games|play|like|have|has|get|gets|not|its|his|her|our|your|about|where|who|what|when|some|one|two|very|really|just|let|lets|could|would|should|need|give|show|from|into|over|then|them|they|was|were|will)$/;
 function titleFromIdea(text, kind, roles) {
   const s = tidy(text);
   const named = s.match(/\b([a-z]+(?: [a-z]+){0,2}) game\b/);
@@ -317,22 +318,41 @@ function titleFromIdea(text, kind, roles) {
   }
   const creature = roles.player && !CONTAINERS.has(roles.player.emoji) && roles.player.emoji !== '🔨' ? roles.player : null;
   const main = kind === 'catch' || kind === 'pop' ? (creature || roles.treasure || roles.player) : (roles.player || roles.treasure || roles.enemy);
-  if (!main) return `${capital(KIND_SAY[kind].split(' ')[0])} Game`;
+  if (!main) {
+    // Nothing here can be drawn, but the child said a word, and the game is
+    // theirs: "minecraft" is "Minecraft Game", not "Catch Game".
+    const own = s.trim().split(' ').find((w) => /^[a-z]{3,}$/.test(w) && !LITTLE_WORDS.test(w));
+    return own ? `${capital(own)} Game`.slice(0, 22) : `${capital(KIND_SAY[kind].split(' ')[0])} Game`;
+  }
   if (kind === 'pet') return `Pet ${capital(main.word)}`.slice(0, 22);
   return `${capital(main.word)} ${KIND_TITLE[kind]}`.slice(0, 22);
 }
 
 const NOT_A_GAME = /\b(quiz|trivia|website|web site|webpage|web page|home ?page|portfolio|shop|store|calculator|flash ?cards?|blog|page about|chat ?bot|essay|story|slideshow|presentation|timer|to-?do|todo)\b/;
 
-/** Does this sound like a game? A sentence that names a thing we can draw is one. */
+/**
+ * Is this something to make a game from? Nearly everything is.
+ *
+ * It used to be yes only for a sentence with a game word in it or a thing
+ * this file can draw. A child of seven or eight types one word, and the word
+ * is what they love: "minecraft", "spiderman", "soccer". None of those is in
+ * the list, so the answer was no, in a tenth of a second, without the model
+ * ever being asked, and the page said "We could not find a game in that yet.
+ * Say who you are and what you do." (watched on a phone, 8 December 2026).
+ * The same happened to anything not written in the Latin alphabet, because
+ * the tidying keeps only a to z.
+ *
+ * Now: no only for the things that are plainly something else (a website, a
+ * quiz, a calculator) and for nothing at all. Everything else is a game idea,
+ * and the model, which knows what Minecraft is, is asked.
+ */
 function looksLikeGame(text) {
-  const s = tidy(text);
-  if (s.trim().length < 3) return false;
+  const raw = String(text || '').trim();
+  if (raw.length < 3 || !/\p{L}{2}/u.test(raw)) return false;
+  const s = tidy(raw);
   if (namedGame(s)) return true;
   if (NOT_A_GAME.test(s)) return false;
-  if (/\b(game|play|score|level|win|lose|lives|boss|enemy|enemies)\b/.test(s)) return true;
-  if (kindOf(s).sure) return true;
-  return nounsIn(s).length > 0;
+  return true;
 }
 
 /**

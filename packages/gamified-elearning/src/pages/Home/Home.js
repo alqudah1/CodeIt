@@ -139,7 +139,15 @@ export default function Home() {
     // chess) goes to the full studio, which starts building at once: the
     // button said "Build it", so it should not need pressing twice.
     const named = namedGame(idea);
-    const instant = !(named && !named.kind) && looksLikeGame(idea) && /game|play|shoot|catch|dodge|jump|run|enemy|enemies|level/i.test(idea);
+    //
+    // The instant builder used to be reserved for a sentence with a game word
+    // in it ("shoot", "catch", "jump"). A small child types "minecraft" or "a
+    // dragon that eats pizza", and was sent to the full studio: a minute's
+    // wait and a workshop of tabs and steps, for somebody who wanted to see a
+    // game (8 December 2026, after watching a seven-year-old with a phone).
+    // Every game idea goes to the instant builder now; from there "have the
+    // studio write it from scratch" is one press for anyone who wants more.
+    const instant = !(named && !named.kind) && looksLikeGame(idea);
     navigate(instant ? `/build?prompt=${encodeURIComponent(idea)}` : `/builder?prompt=${encodeURIComponent(idea)}&go=1`);
   };
 

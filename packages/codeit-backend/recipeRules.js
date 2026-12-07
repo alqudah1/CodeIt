@@ -74,6 +74,8 @@ fits: true if one of those kinds really is the game the child described, false i
 title: 2 to 4 words, fun, in the child's language.
 player: ONE emoji for who the child is. enemy: ONE emoji for the bad thing. treasure: ONE emoji for the good thing.
 Use the child's own things: if they say a samosa, the player is 🥟; if they say forks, the enemy is 🍴. Only invent one when they named none.
+A young child often types one word, and it is the name of a game, a character, a sport or a toy they love. That is a real idea: never answer that it is not a game. Choose the kind closest to what you do in it, and emoji that look like its things (a pickaxe, blocks and gems for a block-building game; a ball and a goal for football; a spider and a city for a web-slinging hero). Put their word in the title. Set fits to true when your choice is a fair small version of it.
+The idea may be in any language. Understand it, and write the title in that language.
 sky: one of "space", "night", "ocean", "candy", "day", "sunset".
 speed: 1, 2 or 3. lives: 1 to 5. winAt: 5 to 50.
 Keep everything kind and age-appropriate for a 10-year-old; no weapons other than the game's "shoot", no gore.`;

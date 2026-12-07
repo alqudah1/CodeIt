@@ -165,3 +165,9 @@ test('when no word says which kind of game, the recipe says so instead of preten
   expect(looksLikeGame('tic tac toe')).toBe(true);
   expect(localRecipe('tic tac toe')).toMatchObject({ fits: false, ownRules: true });
 });
+
+test('one word a small child loves is a game idea, in any alphabet; a website is still not', () => {
+  for (const idea of ['minecraft', 'spiderman', 'soccer', 'i want fortnite', 'لعبة قطة']) expect(looksLikeGame(idea)).toBe(true);
+  for (const idea of ['a website about minecraft', 'a quiz on football', 'ab', '!!']) expect(looksLikeGame(idea)).toBe(false);
+  expect(localRecipe('minecraft').title).toBe('Minecraft Game');
+});

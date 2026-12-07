@@ -109,6 +109,18 @@ describe('Home', () => {
     expect(__navigate).toHaveBeenCalledWith('/build?prompt=a%20ship%20game%20where%20you%20shoot%20at%20enemy%20ships');
   });
 
+  test('one word from a small child goes to the instant builder too, not to the studio', () => {
+    const { __navigate } = require('react-router-dom');
+    for (const [typed, to] of [['minecraft', '/build?prompt=minecraft'], ['a dragon that eats pizza', '/build?prompt=a%20dragon%20that%20eats%20pizza']]) {
+      __navigate.mockClear();
+      const { unmount } = render(<Home />);
+      fireEvent.change(screen.getByLabelText('What do you want to build?'), { target: { value: typed } });
+      fireEvent.click(screen.getByRole('button', { name: 'Build it' }));
+      expect(__navigate).toHaveBeenCalledWith(to);
+      unmount();
+    }
+  });
+
   test('a game with rules of its own goes straight to the studio, which starts building', () => {
     const { __navigate } = require('react-router-dom');
     render(<Home />);

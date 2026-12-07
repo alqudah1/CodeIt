@@ -138,3 +138,29 @@ test('an invented part never shows the same picture as a named one', () => {
   assert.equal(r.player, '🐱');
   assert.equal(r.treasure, '🐟');
 });
+
+// ── One word from a small child ──────────────────────────────────────────────
+test('a single word a child loves is a game idea, in any alphabet', () => {
+  for (const idea of ['minecraft', 'spiderman', 'soccer', 'roblox', 'fortnite', 'i want pokemon', 'لعبة قطة', 'un jeu de foot']) {
+    assert.equal(looksLikeGame(idea), true, idea);
+  }
+});
+
+test('what is plainly something else is still not a game, and neither is nothing', () => {
+  for (const idea of ['a website about minecraft', 'a quiz on football', 'a calculator', 'ab', '!!', '   ', '12']) {
+    assert.equal(looksLikeGame(idea), false, idea);
+  }
+});
+
+test('with no model, the game still carries the child\'s word', () => {
+  assert.equal(recipeFromRules('minecraft').title, 'Minecraft Game');
+  assert.equal(recipeFromRules('i want fortnite').title, 'Fortnite Game');
+  // A thing that can be drawn is still named the old way.
+  assert.equal(recipeFromRules('dinosaur').title, 'Dinosaur Catch');
+});
+
+test('the model is told a famous name is an idea, and that the idea may be in any language', () => {
+  const { RECIPE_PROMPT } = require('./recipeRules');
+  assert.match(RECIPE_PROMPT, /never answer that it is not a game/);
+  assert.match(RECIPE_PROMPT, /any language/);
+});
