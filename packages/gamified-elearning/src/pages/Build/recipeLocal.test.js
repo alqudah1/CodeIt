@@ -144,7 +144,7 @@ test('the sentences from our own snack challenge become the games we promised', 
   for (const s of ['pizza that falls from the sky', 'a samosa that has to dodge the fork', 'popcorn you catch in a bucket']) expect(looksLikeGame(s)).toBe(true);
 });
 
-test('nine kinds of game, chosen by what the child says they do', () => {
+test('the kinds of game are chosen by what the child says they do', () => {
   expect(localRecipe('a dragon that flies through the clouds')).toMatchObject({ kind: 'flyer', player: '🐉', enemy: '☁️' });
   expect(localRecipe('a maze where a mouse finds cheese')).toMatchObject({ kind: 'maze', player: '🐭', treasure: '🧀', enemy: '🐱' });
   expect(localRecipe('a race car that passes the trucks')).toMatchObject({ kind: 'racer', enemy: '🚚' });
@@ -155,11 +155,11 @@ test('nine kinds of game, chosen by what the child says they do', () => {
 });
 
 test('when no word says which kind of game, the recipe says so instead of pretending', () => {
-  expect(localRecipe('a unicorn').fits).toBe(false);
-  expect(localRecipe('a unicorn').player).toBe('🦄');
+  expect(localRecipe('a giraffe').fits).toBe(false);
+  expect(localRecipe('a giraffe').player).toBe('🦒');
   expect(localRecipe('a cat that catches pizza').fits).toBe(true);
   // A kind the child picks wins, and the sentence is read again for that kind.
-  expect(localRecipe('a unicorn', 'flyer')).toMatchObject({ kind: 'flyer', fits: true, player: '🦄' });
+  expect(localRecipe('a giraffe', 'flyer')).toMatchObject({ kind: 'flyer', fits: true, player: '🦒' });
   // Tic tac toe is a game, just none of the nine: it says so, and the page
   // sends it to the studio (round 139; it used to be "not a game").
   expect(looksLikeGame('tic tac toe')).toBe(true);
@@ -170,4 +170,28 @@ test('one word a small child loves is a game idea, in any alphabet; a website is
   for (const idea of ['minecraft', 'spiderman', 'soccer', 'i want fortnite', 'لعبة قطة']) expect(looksLikeGame(idea)).toBe(true);
   for (const idea of ['a website about minecraft', 'a quiz on football', 'ab', '!!']) expect(looksLikeGame(idea)).toBe(false);
   expect(localRecipe('minecraft').title).toBe('Minecraft Game');
+});
+
+// ── 8 December 2026: what a child of seven typed, and what he should get ─────
+test('the thing a small child loves becomes the game you play in it, not a basket catching stars', () => {
+  expect(localRecipe('minecraft')).toMatchObject({ kind: 'dig', fits: true, player: '⛏️', treasure: 'gem', title: 'Minecraft Game' });
+  expect(localRecipe('spiderman')).toMatchObject({ kind: 'fight', fits: true, player: '🕷️', treasure: '🕸️', title: 'Spiderman Game' });
+  expect(localRecipe('soccer')).toMatchObject({ kind: 'goal', fits: true, treasure: '⚽', enemy: '🧤', title: 'Soccer Game' });
+  expect(localRecipe('basketball')).toMatchObject({ kind: 'goal', treasure: '🏀' });
+  expect(localRecipe('roblox')).toMatchObject({ kind: 'runner', fits: true });
+  expect(localRecipe('zombie game')).toMatchObject({ kind: 'shooter', enemy: '🧟', player: 'hero' });
+});
+
+test('a verb still beats a loved word: a ninja that jumps is a running game', () => {
+  expect(localRecipe('ninja')).toMatchObject({ kind: 'fight', player: '🥷' });
+  expect(localRecipe('a ninja that fights a dragon')).toMatchObject({ kind: 'fight', player: '🥷', enemy: '🐉', title: 'Ninja Battle' });
+  expect(localRecipe('a ninja that jumps over rocks')).toMatchObject({ kind: 'runner', player: '🥷' });
+  expect(localRecipe('a ship that shoots asteroids').kind).toBe('shooter');
+});
+
+test('football is a kick, and a dig finds the thing the child named', () => {
+  expect(localRecipe('shoot the ball into the goal')).toMatchObject({ kind: 'goal', treasure: '⚽' });
+  expect(localRecipe('a cat that kicks a ball into the goal')).toMatchObject({ kind: 'goal', player: '🐱', treasure: '⚽' });
+  expect(localRecipe('dig for diamonds not bombs')).toMatchObject({ kind: 'dig', treasure: 'gem', enemy: 'bomb', title: 'Diamond Dig' });
+  expect(localRecipe('the goal is to catch stars').kind).toBe('catch');
 });

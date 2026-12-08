@@ -127,7 +127,7 @@ export function rollIdea(random = Math.random) {
 }
 
 const NAME_HERO = { hero: 'Bunny', ship: 'Ship', alien: 'Alien', pink: 'Pinky', skyguy: 'Sky', blob: 'Blob' };
-const NAME_KIND = { catch: 'Catch', dodge: 'Dodge', shooter: 'Blast', runner: 'Run', flyer: 'Flight', racer: 'Race', maze: 'Maze', pop: 'Pop', pet: 'Pal' };
+const NAME_KIND = { catch: 'Catch', dodge: 'Dodge', shooter: 'Blast', runner: 'Run', flyer: 'Flight', racer: 'Race', maze: 'Maze', pop: 'Pop', pet: 'Pal', fight: 'Battle', goal: 'Goals', dig: 'Dig' };
 const ADJ = ['Mega', 'Super', 'Turbo', 'Wild', 'Lucky', 'Rocket'];
 
 /** A name for a game built from choices, and another one when asked. */

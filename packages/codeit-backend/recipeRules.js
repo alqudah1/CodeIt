@@ -2,7 +2,7 @@
 // ── A game recipe from a child's sentence, without a model ──────────────────
 //
 // The instant builder does not ask the model to write a game. It asks for a
-// nine-line recipe (what kind of game, who you are, who the enemies are, how
+// short recipe (what kind of game, who you are, who the enemies are, how
 // fast) and a game engine in the page turns the recipe into a game at once.
 // These rules are the floor under that: they turn a sentence into a recipe in
 // zero milliseconds, so the model is an improvement on the result rather than
@@ -69,7 +69,10 @@ kind: the one that fits best:
   "shooter" (you at the bottom shoot things coming down), "runner" (side-scrolling, jump over things),
   "flyer" (tap to flap through gaps, like a bird), "racer" (three lanes, swap lanes past traffic),
   "maze" (move through a maze collecting things, avoid what roams), "pop" (things pop up, tap the good ones),
-  "pet" (look after a pet: feed it and play with it).
+  "pet" (look after a pet: feed it and play with it),
+  "fight" (one big enemy with a health bar: you throw the treasure at it and dodge what it throws back; for heroes, ninjas, battles, bosses),
+  "goal" (kick the treasure, a ball, past the enemy, a keeper, into a goal; for football, basketball and other ball sports),
+  "dig" (tap blocks to dig up the treasure and avoid the enemy hiding under some; for block-building, mining and treasure-hunt games).
 fits: true if one of those kinds really is the game the child described, false if none of them is (for example a board game or a story).
 title: 2 to 4 words, fun, in the child's language.
 player: ONE emoji for who the child is. enemy: ONE emoji for the bad thing. treasure: ONE emoji for the good thing.

@@ -1,5 +1,5 @@
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
-import Build from './Build';
+import Build, { PICKS } from './Build';
 import { localRecipe } from './recipeLocal';
 
 // ── Say a game, get a game ───────────────────────────────────────────────────
@@ -353,4 +353,42 @@ test('Build it on an empty box builds the example the box is showing, not nothin
   } finally {
     jest.useRealTimers();
   }
+});
+
+// ── 8 December 2026: a child of seven, a phone, and a box he could not fill ──
+test('twelve pictures, and one tap on a picture is a game, with no typing and no network', async () => {
+  global.fetch = jest.fn(() => Promise.reject(new Error('offline')));
+  render(<Build />);
+  const picks = document.querySelectorAll('.bd__pick');
+  expect(picks).toHaveLength(12);
+  // One short word each: a picture carries the rest.
+  for (const pick of picks) expect(pick.textContent.trim().split(/\s+/)).toHaveLength(1);
+  fireEvent.click(screen.getByRole('button', { name: /Football/ }));
+  await waitFor(() => expect(frameDoc()).toContain("let gameKind   = 'goal';"), { timeout: 5000 });
+  expect(frameDoc()).toContain("let treasure   = '⚽';");
+  expect(document.querySelector('.bd__made')).toHaveTextContent('Score goals.');
+});
+
+test('every picture builds a game of a kind a word chose, never a guess', () => {
+  const kinds = new Set();
+  for (const pick of PICKS) {
+    const r = localRecipe(pick.say);
+    expect(r.fits).toBe(true);
+    kinds.add(r.kind);
+  }
+  // The pictures show the range: at least eight different kinds of game.
+  expect(kinds.size).toBeGreaterThanOrEqual(8);
+  for (const kind of ['fight', 'goal', 'dig']) expect(kinds.has(kind)).toBe(true);
+});
+
+test('the other kinds of game wait behind one line, and are open only when we had to guess', async () => {
+  global.fetch = jest.fn(() => Promise.reject(new Error('offline')));
+  render(<Build />);
+  fireEvent.click(screen.getByRole('button', { name: /Ninja/ }));
+  await waitFor(() => expect(frameDoc()).toContain("let gameKind   = 'fight';"), { timeout: 5000 });
+  expect(document.querySelector('.bd__other')).not.toHaveAttribute('open');
+  fireEvent.change(screen.getByLabelText('Describe the game you want to play'), { target: { value: 'a giraffe' } });
+  fireEvent.click(screen.getByRole('button', { name: 'Build it' }));
+  await waitFor(() => expect(document.querySelector('.bd__unsure')).toBeInTheDocument(), { timeout: 5000 });
+  expect(document.querySelector('.bd__other')).toHaveAttribute('open');
 });

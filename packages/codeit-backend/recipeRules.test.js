@@ -55,7 +55,7 @@ test('our snack challenge sentences keep their snacks, and say when no kind fits
   assert.equal(recipeFromRules('pizza that falls from the sky').treasure, '🍕');
   assert.equal(looksLikeGame('pizza that falls from the sky'), true);
   assert.equal(recipeFromRules('popcorn you catch in a bucket').player, '🪣');
-  assert.equal(recipeFromRules('a unicorn').fits, false);
+  assert.equal(recipeFromRules('a giraffe').fits, false);
   assert.equal(recipeFromRules('a dragon that flies through the clouds').kind, 'flyer');
   for (const t of ['a samosa that has to dodge the fork', 'a maze where a mouse finds cheese', 'a pet puppy you feed']) assert.ok(validRecipe(recipeFromRules(t)), t);
 });
@@ -156,11 +156,31 @@ test('with no model, the game still carries the child\'s word', () => {
   assert.equal(recipeFromRules('minecraft').title, 'Minecraft Game');
   assert.equal(recipeFromRules('i want fortnite').title, 'Fortnite Game');
   // A thing that can be drawn is still named the old way.
-  assert.equal(recipeFromRules('dinosaur').title, 'Dinosaur Catch');
+  assert.equal(recipeFromRules('dinosaur').title, 'Dinosaur Run');
 });
 
 test('the model is told a famous name is an idea, and that the idea may be in any language', () => {
   const { RECIPE_PROMPT } = require('./recipeRules');
   assert.match(RECIPE_PROMPT, /never answer that it is not a game/);
   assert.match(RECIPE_PROMPT, /any language/);
+});
+
+// ── 8 December 2026: twelve kinds, and one word is enough to choose one ──────
+test('a fight, a kick and a dig are kinds the rules and the model can both choose', () => {
+  const { KINDS, RECIPE_PROMPT } = require('./recipeRules');
+  for (const kind of ['fight', 'goal', 'dig']) {
+    assert.ok(KINDS.includes(kind), kind);
+    assert.match(RECIPE_PROMPT, new RegExp(`"${kind}" \\(`), `the model is told what ${kind} is`);
+    assert.ok(validRecipe({ kind, title: 'My Game', player: '🦸', enemy: '🦹', treasure: '⚡', sky: 'day', speed: 2, lives: 3, winAt: 15 }), kind);
+  }
+});
+
+test('with no model, one loved word still becomes the game you play in it', () => {
+  assert.equal(recipeFromRules('minecraft').kind, 'dig');
+  assert.equal(recipeFromRules('minecraft').fits, true);
+  assert.equal(recipeFromRules('spiderman').kind, 'fight');
+  assert.equal(recipeFromRules('soccer').kind, 'goal');
+  assert.equal(recipeFromRules('soccer').treasure, '⚽');
+  assert.equal(recipeFromRules('a ninja that jumps over rocks').kind, 'runner', 'a verb beats a loved word');
+  for (const t of ['minecraft', 'spiderman', 'soccer', 'basketball', 'roblox', 'ninja', 'lego']) assert.ok(validRecipe(recipeFromRules(t)), t);
 });

@@ -21,7 +21,7 @@ import { useCallback, useContext, useEffect, useMemo, useRef, useState } from 'r
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import Header from '../Header/Header';
 import TabBar from '../../ds/TabBar';
-import ExampleCards, { ExampleHero } from '../../ds/Examples';
+import { ExampleHero } from '../../ds/Examples';
 import { API_BASE_URL } from '../../config/api';
 import { AuthContext } from '../../context/AuthContext';
 import { useCharacterDisplay } from '../../context/CharacterContext';
@@ -46,7 +46,7 @@ const SKY_COLOURS = { space: ['#2A1E5C', '#5B3FD6'], night: ['#1E1B3A', '#35220E
 const SKY_LABEL = { space: 'Space', night: 'Night', ocean: 'Under the sea', candy: 'Candy land', day: 'Day', sunset: 'Sunset' };
 const TWIST_LABEL = { none: 'None', faster: 'Faster', waves: 'Waves' };
 const KIND_LABEL = KIND_SAY;
-const KIND_ICON = { catch: 'coin', dodge: 'bomb', shooter: 'rock', runner: 'carrot', flyer: '🐦', racer: '🏎️', maze: '🧩', pop: '🎈', pet: '🐶' };
+const KIND_ICON = { catch: 'coin', dodge: 'bomb', shooter: 'rock', runner: 'carrot', flyer: '🐦', racer: '🏎️', maze: '🧩', pop: '🎈', pet: '🐶', fight: '🦸', goal: '⚽', dig: '⛏️' };
 const STEPS = ['Reading your idea', 'Picking the kind of game', 'Choosing who you are', 'Choosing the enemies', 'Setting the speed'];
 const FIRST_PUBLISH_KEY = 'codeit_first_publish_done';
 // The shelf place shared by games nobody touched, and this tab's memory of
@@ -68,13 +68,35 @@ const DEFAULT_RECIPE = { kind: 'catch', title: '', player: 'hero', enemy: 'bomb'
 const KNOB_CYCLE = { player: PLAYERS, enemy: ENEMIES, twist: TWISTS, lives: [1, 3, 5] };
 
 const SITE_WORDS = /\b(quiz|trivia|website|web site|webpage|web page|home ?page|portfolio|shop|store|calculator|flash ?cards?|blog|page about|chat ?bot|essay|story|slideshow|presentation)\b/i;
+// ── Tap one ──────────────────────────────────────────────────────────────────
+//
+// A child of seven or eight, handed a phone (8 December 2026), met a box to
+// type in, three tools, a row of sentences and four cards of more sentences.
+// He cannot spell what he wants yet and he does not read rows of sentences.
+// These are pictures: one tap, and that game is on the screen. Each tile is a
+// sentence the rules already understand, so it builds with no network too.
+export const PICKS = [
+  { look: '⛏️', label: 'Blocks', say: 'dig for gems' },
+  { look: '⚽', label: 'Football', say: 'football' },
+  { look: '🦸', label: 'Hero', say: 'a superhero that fights a villain' },
+  { look: '🥷', label: 'Ninja', say: 'a ninja that fights a dragon' },
+  { look: '🏎️', label: 'Race', say: 'a race car that passes the trucks' },
+  { look: '🐶', label: 'Pet', say: 'a pet puppy you feed and play with' },
+  { look: '🦖', label: 'Dino', say: 'a dinosaur that jumps over rocks' },
+  { look: '🚀', label: 'Space', say: 'a ship that shoots asteroids' },
+  { look: '🦄', label: 'Unicorn', say: 'a unicorn that flies through the clouds' },
+  { look: '🧟', label: 'Zombies', say: 'shoot the zombies at night' },
+  { look: '🐭', label: 'Maze', say: 'a maze where a mouse finds cheese' },
+  { look: '🎈', label: 'Pop', say: 'pop the balloons but not the bombs' },
+];
+
 const triesFor = (word) => [`a ${word} that catches stars`, `a ${word} that flies through the clouds`, `a maze where a ${word} finds treasure`];
 
 // How the game reads back to the child: what kind it is, who they are, what
 // they catch and what they avoid, in their own words. If no word said which
 // kind of game it is, it says so, and every kind is one tap away.
 const PART = { player: 'you', enemy: 'bad thing', treasure: 'treasure' };
-const KIND_NOUN = { catch: 'a catching game', dodge: 'a dodging game', shooter: 'a blaster game', runner: 'a running game', flyer: 'a flying game', racer: 'a racing game', maze: 'a maze', pop: 'a popping game', pet: 'a pet game' };
+const KIND_NOUN = { catch: 'a catching game', dodge: 'a dodging game', shooter: 'a blaster game', runner: 'a running game', flyer: 'a flying game', racer: 'a racing game', maze: 'a maze', pop: 'a popping game', pet: 'a pet game', fight: 'a battle', goal: 'a kicking game', dig: 'a digging game' };
 function Thing({ recipe, part }) {
   const word = recipe.words?.[part] || SPRITE_LABEL[recipe[part]] || wordFor(recipe[part]) || PART[part];
   return <><Look look={recipe[part]} /> <b>{String(word).toLowerCase()}</b></>;
@@ -91,6 +113,9 @@ function rule(recipe) {
     case 'maze': return <>You are the {P}. Find every {T}, keep away from the {E}.</>;
     case 'pop': return <>Tap the {T} before they go. Not the {E}.</>;
     case 'pet': return <>Your pet is the {P}. Feed it {T}, play with it, tap the {E} away.</>;
+    case 'fight': return <>You are the {P}. Throw the {T} at the {E} until its red bar is empty.</>;
+    case 'goal': return <>You are the {P}. Kick the {T} past the {E}.</>;
+    case 'dig': return <>Dig up every {T}. Keep away from the {E}.</>;
     default: return null;
   }
 }
@@ -99,13 +124,18 @@ function WhatWeMade({ recipe, said, aiDown, onKind }) {
     <div className="bd__made ci-rise" role="status">
       {recipe.fits === false && <p className="bd__unsure">We could not tell which kind of game you meant, so we started with {KIND_NOUN[recipe.kind]}. Pick the closest one below.</p>}
       <div><b>{KIND_SAY[recipe.kind]}.</b> {rule(recipe)}</div>
-      <div className="bd__kinds" role="group" aria-label="Make it a different kind of game">
-        {KINDS.map((k) => (
-          <button key={k} type="button" className={`bd__kind${k === recipe.kind ? ' is-on' : ''}`} aria-pressed={k === recipe.kind} onClick={() => onKind(k)}>
-            <Look look={KIND_ICON[k]} />{KIND_SAY[k]}
-          </button>
-        ))}
-      </div>
+      {/* Twelve more buttons under every game was a wall to a small child. They
+          sit behind one line, open already only when we had to guess the kind. */}
+      <details className="bd__other" open={recipe.fits === false}>
+        <summary>Make it a different kind of game</summary>
+        <div className="bd__kinds" role="group" aria-label="Make it a different kind of game">
+          {KINDS.map((k) => (
+            <button key={k} type="button" className={`bd__kind${k === recipe.kind ? ' is-on' : ''}`} aria-pressed={k === recipe.kind} onClick={() => onKind(k)}>
+              <Look look={KIND_ICON[k]} />{KIND_SAY[k]}
+            </button>
+          ))}
+        </div>
+      </details>
       {said && !aiDown && (
         <p className="bd__exact">Not what you imagined? <Link to={`/builder?prompt=${encodeURIComponent(said)}&go=1&scratch=1`}>Have the studio write it from scratch</Link>. It takes about a minute.</p>
       )}
@@ -278,7 +308,7 @@ export default function Build() {
   const build = useCallback(async (text) => {
     const sentence = String(text || '').trim();
     if (!sentence) { ideaRef.current?.focus(); return; }
-    // Tic tac toe is a game, just not one of our nine. It was told "We could
+    // Tic tac toe is a game, just not one of our quick kinds. It was told "We could
     // not find a game in that yet" and offered dragons (28 October, live).
     const named = namedGame(sentence);
     if (named && !named.kind) {
@@ -579,11 +609,16 @@ export default function Build() {
                 />
                 <div className="bd__tray" aria-hidden="true">{tray.map((name) => <Look key={name} look={name} className="ci-popin" />)}</div>
                 {idea.length >= 100 && <span className="bd__count">{idea.length} / 120</span>}
+                {SR && (
+                  <button type="button" className={`bd__mic${listening ? ' is-rec' : ''}`} onClick={listen} aria-label={listening ? 'Listening' : 'Say it out loud'}>
+                    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" /><path d="M5 11a7 7 0 0 0 14 0M12 18v3" /></svg>
+                  </button>
+                )}
                 <button type="button" className="ci-btn bd__go" onClick={buildWhatIsThere} disabled={thinking >= 0}>Build it</button>
               </div>
               {ownRules && (
                 <div className="bd__own ci-rise" role="status">
-                  <b>“{ownRules}” has rules of its own.</b> The quick games here come in nine kinds and yours is none of them, so the studio writes it from scratch, just for you. It takes about a minute.
+                  <b>“{ownRules}” has rules of its own.</b> The quick games here come in a few kinds and yours is none of them, so the studio writes it from scratch, just for you. It takes about a minute.
                   <div className="bd__ownacts">
                     <button type="button" className="ci-btn" onClick={() => navigate(`/builder?prompt=${encodeURIComponent(ownRules)}&go=1`)}>Write it for me</button>
                   </div>
@@ -599,21 +634,23 @@ export default function Build() {
               {reels && (
                 <div className="bd__reels" aria-hidden="true">{reels.map((r, i) => <span key={`${r}-${i}`} style={{ animationDelay: `${i * 0.12}s` }}>{r}</span>)}</div>
               )}
+              <div className="bd__picks" role="group" aria-label="Or tap a game">
+                <h2 className="bd__pickstitle">Or tap one</h2>
+                <div className="bd__pickgrid">
+                  {PICKS.map((pick) => (
+                    <button key={pick.label} type="button" className="bd__pick" disabled={thinking >= 0} onClick={() => { onIdea(pick.say); build(pick.say); }}>
+                      <Look look={pick.look} />
+                      <b>{pick.label}</b>
+                    </button>
+                  ))}
+                </div>
+              </div>
               <div className="bd__tools">
-                <button type="button" className={`bd__tool${listening ? ' is-rec' : ''}`} onClick={listen}>
-                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"><rect x="9" y="3" width="6" height="11" rx="3" /><path d="M5 11a7 7 0 0 0 14 0M12 18v3" /></svg>
-                  {listening ? 'Listening' : 'Say it out loud'}
-                </button>
                 <button type="button" className="bd__tool" onClick={rollDice}>
-                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.2"><rect x="4" y="4" width="16" height="16" rx="4" /><circle cx="9" cy="9" r="1.3" fill="currentColor" /><circle cx="15" cy="15" r="1.3" fill="currentColor" /><circle cx="15" cy="9" r="1.3" fill="currentColor" /><circle cx="9" cy="15" r="1.3" fill="currentColor" /></svg>
+                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4" /><circle cx="9" cy="9" r="1.3" fill="currentColor" /><circle cx="15" cy="15" r="1.3" fill="currentColor" /><circle cx="15" cy="9" r="1.3" fill="currentColor" /><circle cx="9" cy="15" r="1.3" fill="currentColor" /></svg>
                   Roll an idea
                 </button>
-                <button type="button" className="bd__tool" onClick={shakeUp}>Shake it up</button>
               </div>
-              <div className="bd__chips bd__chips--scroll">
-                {IDEAS.slice(0, 4).map((t) => <button key={t} type="button" className="ci-chip" onClick={() => { onIdea(t); build(t); }}>{t}</button>)}
-              </div>
-              {!recipe && <ExampleCards from={4} count={4} title="Or start from one of these" onPick={(t) => { onIdea(t); build(t); }} className="bd__ex" />}
             </div>
           )}
 
@@ -664,7 +701,7 @@ export default function Build() {
           <p className="bd__keys">On a keyboard: <b>←</b><b>→</b> move, <b>space</b> shoots or jumps. On a phone: drag and tap.</p>
         </section>
 
-        <section className="bd__right ci-rise" style={{ animationDelay: '.08s' }}>
+        <section className={`bd__right ci-rise${recipe || thinking >= 0 ? '' : ' is-waiting'}`} style={{ animationDelay: '.08s' }}>
           <div className={`ci-frame bd__frame${recipe ? ' is-lit' : ''}`} ref={frameRef}>
             {gameHtml ? (
               <iframe key={gameHtml.length + recipe.title + recipe.kind + recipe.player + recipe.enemy + recipe.sky + recipe.twist + recipe.lives} title={recipe.title} srcDoc={gameHtml} sandbox="allow-scripts" />

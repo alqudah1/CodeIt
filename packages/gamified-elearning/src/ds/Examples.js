@@ -23,7 +23,7 @@ export const MORE_IDEAS = [
 ];
 
 export const SKY = { space: ['#2A1E5C', '#5B3FD6'], night: ['#1E1B3A', '#3B2A6B'], ocean: ['#042F4A', '#0E7490'], candy: ['#FF6B6B', '#FF9FB5'], day: ['#3EB7F8', '#8FD3FF'], sunset: ['#FF7A00', '#FFC93C'] };
-const VERB = { shooter: 'Shoot', catch: 'Catch', dodge: 'Dodge', runner: 'Run', flyer: 'Fly', racer: 'Race', maze: 'Maze', pop: 'Pop', pet: 'Pet' };
+const VERB = { shooter: 'Shoot', catch: 'Catch', dodge: 'Dodge', runner: 'Run', flyer: 'Fly', racer: 'Race', maze: 'Maze', pop: 'Pop', pet: 'Pet', fight: 'Battle', goal: 'Kick', dig: 'Dig' };
 
 /** Every example, as the engine reads it. */
 export const EXAMPLES = [...IDEAS, ...MORE_IDEAS].map((sentence) => {

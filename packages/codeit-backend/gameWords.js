@@ -10,7 +10,7 @@
 // nineteen nouns.
 //
 // This file reads a sentence the way a child means it: who you are, what you
-// catch, what you avoid, and what kind of game it is, out of nine. Every noun
+// catch, what you avoid, and what kind of game it is, out of twelve. Every noun
 // it knows becomes the picture the child named. It needs no network and no
 // model, so it works when both are gone. When it cannot tell what kind of game
 // a sentence is, it says so instead of quietly making a catch game.
@@ -18,7 +18,7 @@
 // The same text runs on the server (codeit-backend/gameWords.js) and in the
 // page. gameWordsParity.test.js holds them together.
 
-const KINDS = ['catch', 'dodge', 'shooter', 'runner', 'flyer', 'racer', 'maze', 'pop', 'pet'];
+const KINDS = ['catch', 'dodge', 'shooter', 'runner', 'flyer', 'racer', 'maze', 'pop', 'pet', 'fight', 'goal', 'dig'];
 
 /** What each kind is, in a child's words: the explanation under the game. */
 const KIND_SAY = {
@@ -31,9 +31,12 @@ const KIND_SAY = {
   maze: 'Find the way',
   pop: 'Tap them fast',
   pet: 'Look after a pet',
+  fight: 'Battle a boss',
+  goal: 'Score goals',
+  dig: 'Dig for treasure',
 };
 
-const KIND_TITLE = { catch: 'Catch', dodge: 'Dodge', shooter: 'Blaster', runner: 'Run', flyer: 'Flight', racer: 'Race', maze: 'Maze', pop: 'Pop', pet: 'Pet' };
+const KIND_TITLE = { catch: 'Catch', dodge: 'Dodge', shooter: 'Blaster', runner: 'Run', flyer: 'Flight', racer: 'Race', maze: 'Maze', pop: 'Pop', pet: 'Pet', fight: 'Battle', goal: 'Goals', dig: 'Dig' };
 
 // One line per thing: the words a child might type, then the picture.
 // Plurals are worked out below, so "pizzas" and "cherries" find these too.
@@ -75,7 +78,7 @@ tornado:🌪️; flower:🌸; rose:🌹; sunflower:🌻; tree:🌳; leaf:🍃; c
 volcano:🌋; mountain:⛰️; house|home:🏠; castle:🏰; book:📚; pencil:✏️; homework:📝;
 backpack|schoolbag:🎒; music|note:🎵; guitar:🎸; drum:🥁; hand:✋; hammer:🔨; phone:📱; computer|laptop:💻; brick|wall|block:🧱;
 pipe:🟩; bubble:🫧; poop|poo:💩; tooth|teeth:🦷; sock:🧦; shoe:👟; hat:🎩;
-bell:🔔;
+bell:🔔; pickaxe|pick axe:⛏️; sword:🗡️; web|spider web|cobweb:🕸️; keeper|goalie|goalkeeper|glove:🧤; puck:🏒; creeper:🧟;
 `;
 
 /** Every known word, singular, to its picture. Built once from WORD_LIST. */
@@ -147,12 +150,16 @@ function nounsIn(text) {
 // one also says where the thing it acts on sits: "dodge the fork" puts the
 // fork after the verb, "pizza that falls" puts the pizza before it.
 const KIND_RULES = [
+  // Football first: "shoot the ball into the goal" is a kick, not a blaster.
+  ['goal', /\b(soccer|football|footy|penalt\w*|goalie|goalkeeper|free kick|score (?:a |the )?goals?|scores (?:a |the )?goals?|in(?:to)? the (?:goal|net|hoop)|basketball|hoops?|slam dunk|kick|kicks|kicking)\b/],
   ['dodge', /\b(chas\w* (?:me|you|us)|after (?:me|you|us)|coming for (?:me|you|us))\b/],
   ['shooter', /\b(shoot|shoots|shooting|shooter|shot|blast|blasts|blasting|blaster|zap|zaps|laser|lasers|fires? at|invaders?)\b/],
+  ['fight', /\b(fight|fights|fighting|fighter|battle|battles|battling|boss|bosses|versus|vs|defeat|defeats|beat the|beats the|punch|punches|karate|kung fu|wrestl\w*|duel|duels|sword)\b/],
   ['maze', /\b(maze|mazes|labyrinth|find (?:its|his|her|their|the|my|your) way|get out of|tunnels?)\b/],
   ['racer', /\b(race|races|racing|racer|drive|drives|driving|lanes?|kart|karts|race car|racecar)\b/],
   ['flyer', /\b(fly|flies|flying|flap|flaps|flapping|soar|soars|glide|glides|flappy|wings?)\b/],
   ['pop', /\b(pop|pops|popping|whack|whacks|smash|smashes|squish|squishes|tap the|tap on|click the|click on|burst|bursts)\b/],
+  ['dig', /\b(dig|digs|digging|digger|mine for|mines for|mining|miner|pickaxe|blocks?|treasure hunt|buried|underground|cave|caves)\b/],
   ['runner', /\b(jump|jumps|jumping|hop|hops|runner|obby|obstacles?|platform|platforms|parkour|leaps?|over the)\b/],
   ['catch', /\b(catch|catches|catching|collect|collects|collecting|grab|grabs|eat|eats|eating|chase|chases|chasing|pick up|picks up|falls?|falling|fell|rain|rains|raining|drops?|dropping|in a bucket|in a basket|bucket|basket)\b/],
   ['pet', /\b(pet|pets|feed|feeds|feeding|look after|looks after|take care|takes care|tamagotchi|virtual)\b/],
@@ -190,6 +197,41 @@ const NAMED_GAMES = [
   [/\bfrogger\b|\bcrossy road\b/, 'dodge'],
 ];
 
+// ── The things a small child types as ONE word ──────────────────────────────
+//
+// A child of seven does not write "a hero that fights a villain". He writes
+// the name of the thing he loves. Each one says what you DO in it, and what
+// its things look like, so one word is enough for a game that feels like his.
+// Only used when no verb in the sentence already said what kind of game it is.
+const LOVED = [
+  [/\b(minecraft|mine craft|block game|blocks game|terraria|lego|legos|bricks?)\b/, 'dig', { player: '⛏️', enemy: '🧟', treasure: '💎' }],
+  [/\b(spider[\s-]*man|spiderman|spidey)\b/, 'fight', { player: '🕷️', enemy: '🦹', treasure: '🕸️' }],
+  [/\b(batman|bat man)\b/, 'fight', { player: '🦇', enemy: '🤡', treasure: '⭐' }],
+  [/\b(superman|super man|superhero|super hero|superheroes|avengers?|iron ?man|hulk|captain america|thor)\b/, 'fight', { player: '🦸', enemy: '🦹', treasure: '⚡' }],
+  [/\b(pokemon|pikachu)\b/, 'fight', { player: '⚡', enemy: '🐉', treasure: '⭐' }],
+  [/\b(ninja|ninjas|ninjago|samurai)\b/, 'fight', { player: '🥷', enemy: '🐉', treasure: '⭐' }],
+  [/\b(knight|knights)\b/, 'fight', { player: '🛡️', enemy: '🐉', treasure: '🗡️' }],
+  [/\b(godzilla|kaiju|monster fight)\b/, 'fight', { player: '🦖', enemy: '🦍', treasure: '🔥' }],
+  [/\b(soccer|football|footy|fifa|messi|ronaldo|world cup)\b/, 'goal', { player: 'hero', enemy: '🧤', treasure: '⚽' }],
+  [/\b(basketball|nba|hoops?)\b/, 'goal', { player: 'hero', enemy: '✋', treasure: '🏀' }],
+  [/\b(hockey)\b/, 'goal', { player: 'hero', enemy: '🧤', treasure: '🏒' }],
+  [/\b(roblox|obby|mario|super mario|sonic|geometry dash)\b/, 'runner', { player: 'hero', enemy: '🧱', treasure: 'coin' }],
+  [/\b(fortnite|among us|zombies?|plants vs zombies)\b/, 'shooter', { player: 'hero', enemy: '🧟', treasure: 'gem' }],
+  [/\b(aliens?)\b/, 'shooter', { enemy: '👽' }],
+  [/\b(monsters?)\b/, 'shooter', { enemy: '👾' }],
+  [/\b(cars|hot wheels|mario kart|formula ?1|f1|monster truck)\b/, 'racer', { player: '🏎️', enemy: '🚗', treasure: 'coin' }],
+  [/\b(dinosaurs?|dinos?|jurassic)\b/, 'runner', { player: '🦖', enemy: '🌋', treasure: '🍖' }],
+  [/\b(unicorns?|my little pony)\b/, 'flyer', { player: '🦄', enemy: '☁️', treasure: '🌈' }],
+  [/\b(barbie|dolls?|puppy|puppies|kitten|kittens|kitty|hamster)\b/, 'pet', null],
+];
+
+/** The loved thing in a sentence: { kind, cast } or null. */
+function lovedThing(text) {
+  const s = tidy(text);
+  for (const [re, kind, cast] of LOVED) if (re.test(s)) return { kind, cast };
+  return null;
+}
+
 /** A game the child named by name: { kind } for one of the nine, { kind: null } for one with its own rules. */
 function namedGame(text) {
   const s = tidy(text);
@@ -205,6 +247,8 @@ function kindOf(text) {
   // A game with its own rules is none of the nine: say so, do not guess one.
   if (named) return { kind: 'catch', sure: false };
   for (const [kind, re] of KIND_RULES) if (re.test(s)) return { kind, sure: true };
+  const loved = lovedThing(s);
+  if (loved) return { kind: loved.kind, sure: true };
   return { kind: 'catch', sure: false };
 }
 
@@ -225,6 +269,9 @@ const DEFAULTS = {
   maze: { player: 'hero', enemy: '👻', treasure: 'coin' },
   pop: { player: '✋', enemy: 'bomb', treasure: '🎈' },
   pet: { player: '🐶', enemy: '🦟', treasure: '🦴' },
+  fight: { player: 'hero', enemy: '🐉', treasure: 'star' },
+  goal: { player: 'hero', enemy: '🧤', treasure: '⚽' },
+  dig: { player: '⛏️', enemy: 'bomb', treasure: 'gem' },
 };
 
 const CONTAINERS = new Set(['🪣', '🧺', '🥣', '☕', '🍽️']);
@@ -280,7 +327,7 @@ function rolesIn(text, kind) {
     const other = (n) => n !== container && n !== collectedFirst && (!player || n.emoji !== player.emoji);
     // What you catch is the first thing after the verb you are not told to
     // avoid; what you dodge, shoot or jump over is simply the first thing.
-    if (kind === 'catch') treasure = role(collectedFirst || after.find((n) => other(n) && !isAvoided(n)));
+    if (kind === 'catch' || kind === 'dig') treasure = role(collectedFirst || after.find((n) => other(n) && !isAvoided(n)));
     else if (!enemy) enemy = role(after.find(other));
     if (!treasure && collectedFirst && kind !== 'catch') treasure = role(collectedFirst);
     if (!treasure) {
@@ -290,11 +337,11 @@ function rolesIn(text, kind) {
     if (kind === 'catch' && !player && container) player = role(container);
   }
   const foe = avoided.find((n) => (!player || n.emoji !== player.emoji) && (!treasure || n.emoji !== treasure.emoji));
-  if (foe && (!enemy || ((kind === 'catch' || kind === 'pop' || kind === 'pet' || kind === 'maze') && foe.emoji !== treasure?.emoji))) enemy = role(foe);
+  if (foe && (!enemy || ((kind === 'catch' || kind === 'dig' || kind === 'pop' || kind === 'pet' || kind === 'maze') && foe.emoji !== treasure?.emoji))) enemy = role(foe);
   // "a cat that catches pizza and avoids dogs": a later noun nobody claimed is the enemy.
   if (!enemy && kind !== 'pet') {
     const spare = after.find((n) => n.emoji !== player?.emoji && n.emoji !== treasure?.emoji && n !== container);
-    if (spare && (kind === 'catch' || kind === 'pop' || kind === 'maze' || kind === 'runner' || kind === 'flyer')) enemy = role(spare);
+    if (spare && (kind === 'catch' || kind === 'dig' || kind === 'pop' || kind === 'maze' || kind === 'runner' || kind === 'flyer')) enemy = role(spare);
   }
   return { player, enemy, treasure };
 }
@@ -365,7 +412,16 @@ function recipeFromIdea(text, kindOverride) {
   // A kind the child picked from the chips beats a kind guessed from a verb.
   const { kind, sure } = KINDS.includes(kindOverride) ? { kind: kindOverride, sure: true } : kindOf(s);
   const roles = rolesIn(text, kind);
-  const base = DEFAULTS[kind];
+  // In a dig you are the digger and in a kick you are the kicker: a thing
+  // named there is what you dig up or kick, never who you are.
+  if (kind === 'dig' && roles.player && !roles.treasure) { roles.treasure = roles.player; roles.player = null; }
+  if (kind === 'goal' && roles.player && /^(⚽|🏀|⚾|🎾|🏐|🏈|🏒)$/.test(roles.player.emoji)) { if (!roles.treasure) roles.treasure = roles.player; roles.player = null; }
+  if (kind === 'goal' && roles.enemy && /^(⚽|🏀|⚾|🎾|🏐|🏈|🏒|🥅)$/.test(roles.enemy.emoji)) { if (!roles.treasure && roles.enemy.emoji !== '🥅') roles.treasure = roles.enemy; roles.enemy = null; }
+  // A loved thing brings its own look for the parts the child did not name.
+  const loved = lovedThing(s);
+  const base = { ...DEFAULTS[kind], ...(loved && loved.kind === kind && loved.cast ? loved.cast : {}) };
+  // "zombie game": the zombies are what comes at you, not who you are.
+  if (loved && loved.kind === kind && loved.cast && roles.player && roles.player.emoji === loved.cast.enemy && !roles.enemy) { roles.enemy = roles.player; roles.player = null; }
   const player = roles.player ? roles.player.emoji : base.player;
   const treasure = roles.treasure ? roles.treasure.emoji
     : (LIKES[player] && LIKES[player] !== player ? LIKES[player] : base.treasure);
@@ -400,7 +456,7 @@ function recipeFromIdea(text, kindOverride) {
     sky,
     speed: /fast|hard|crazy|insane|extreme|turbo/.test(s) ? 3 : /slow|easy|baby|calm/.test(s) ? 1 : 2,
     lives: /one life|1 life/.test(s) ? 1 : /five lives|5 lives/.test(s) ? 5 : 3,
-    winAt: goal ? Math.max(5, Math.min(50, Number(goal[1]))) : (kind === 'runner' || kind === 'flyer' ? 20 : 15),
+    winAt: goal ? Math.max(5, Math.min(50, Number(goal[1]))) : (kind === 'runner' || kind === 'flyer' ? 20 : kind === 'goal' ? 10 : 15),
     twist: /faster|harder|speed up|speeds up|gets? fast/.test(s) ? 'faster' : /waves?|at once|lots of|swarm/.test(s) ? 'waves' : 'none',
     named: { player: Boolean(roles.player), enemy: Boolean(roles.enemy), treasure: Boolean(roles.treasure) },
     words: { player: roles.player?.word || null, enemy: roles.enemy?.word || null, treasure: roles.treasure?.word || null },
@@ -466,4 +522,4 @@ function keepNamed(model, rules) {
 }
 
 // ── exports ──
-module.exports = { DEFAULTS, KINDS, KIND_SAY, KIND_TITLE, WORDS, emojiForWord, isEmojiLook, keepNamed, kindOf, looksLikeGame, namedGame, nounsIn, recipeFromIdea, rolesIn, titleFromIdea, wordFor };
+module.exports = { DEFAULTS, KINDS, KIND_SAY, KIND_TITLE, WORDS, emojiForWord, isEmojiLook, keepNamed, kindOf, looksLikeGame, lovedThing, namedGame, nounsIn, recipeFromIdea, rolesIn, titleFromIdea, wordFor };

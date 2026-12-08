@@ -152,3 +152,43 @@
 .bd__exact { margin: 10px 0 0; font-size: 14px; color: var(--ci-ink-soft); }
 .bd__exact a { color: var(--ci-orange-text); font-weight: 800; }
 .bd__prove { margin-top: 12px; }
+
+/* ── Tap one: twelve pictures, no reading ── */
+.bd__picks { margin-top: 18px; }
+.bd__pickstitle { margin: 0 0 10px; font: 800 20px/1.1 var(--ci-display); color: var(--ci-ink); }
+.bd__pickgrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.bd__pick { appearance: none; border: var(--ci-line); background: var(--ci-paper); color: var(--ci-ink); border-radius: var(--ci-r); min-height: 96px; padding: 10px 4px 8px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; cursor: pointer; box-shadow: 0 4px 0 var(--ci-ink); transition: transform .12s, box-shadow .12s; -webkit-tap-highlight-color: transparent; }
+.bd__pick:active { transform: translateY(4px); box-shadow: 0 0 0 var(--ci-ink); }
+.bd__pick:disabled { opacity: .6; }
+.bd__pick:focus-visible { outline: 3px solid var(--ci-orange-text); outline-offset: 3px; }
+.bd__pick .look { height: 44px; }
+.bd__pick .look--emoji { height: 44px; font-size: 40px; line-height: 44px; display: inline-grid; }
+.bd__pick b { font: 800 15px/1.1 var(--ci-body); }
+@media (min-width: 900px) { .bd__pickgrid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (hover: hover) { .bd__pick:hover { transform: translateY(-2px); box-shadow: 0 6px 0 var(--ci-ink); } }
+
+/* The microphone sits in the box: a child who cannot spell it can say it. */
+.bd__mic { appearance: none; position: absolute; left: 12px; bottom: 12px; width: 48px; height: 48px; border-radius: 999px; border: var(--ci-line); background: var(--ci-paper); color: var(--ci-ink); display: grid; place-items: center; cursor: pointer; box-shadow: 0 3px 0 var(--ci-ink); }
+.bd__mic:active { transform: translateY(3px); box-shadow: none; }
+.bd__mic.is-rec { background: var(--ci-coral, #FF6B6B); color: #fff; }
+.bd__mic:focus-visible { outline: 3px solid var(--ci-orange-text); outline-offset: 3px; }
+.bd__ask:has(.bd__mic) .bd__tray { left: 72px; }
+
+/* The other kinds of game, behind one line. */
+.bd__other { margin-top: 10px; }
+.bd__other > summary { cursor: pointer; font: 800 14px/1.2 var(--ci-body); color: var(--ci-ink-soft); min-height: 44px; display: flex; align-items: center; gap: 6px; list-style: none; }
+.bd__other > summary::-webkit-details-marker { display: none; }
+.bd__other > summary::before { content: "+"; display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 999px; border: 1px solid var(--ci-ink-line); font-weight: 800; }
+.bd__other[open] > summary::before { content: "\2212"; }
+.bd__other > summary:focus-visible { outline: 3px solid var(--ci-orange-text); outline-offset: 3px; border-radius: 8px; }
+.bd__other .bd__kinds { margin-top: 4px; }
+
+/* On a phone: the game is tall, the example poster waits out of the way until
+   there is a game, and a touch screen is not told about arrow keys. */
+@media (max-width: 899px) {
+  .bd__right.is-waiting { display: none; }
+  .bd__keys { display: none; }
+}
+@media (max-width: 640px) { .bd__frame.is-lit { aspect-ratio: 2 / 3; max-height: calc(100svh - 150px); } }
+.bd__ask:has(.bd__mic) { padding-bottom: 72px; }
+.bd__go { height: 46px; padding: 0 22px; font-size: 16px; }

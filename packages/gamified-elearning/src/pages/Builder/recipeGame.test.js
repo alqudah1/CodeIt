@@ -37,7 +37,7 @@ test('every kind of game and sky renders, and quotes in a title cannot break the
     expect(html).toContain(`let gameKind   = '${kind}';`);
     expect(html).toContain("let gameTitle  = 'Bobs Cat Game';");
   }
-  expect(RECIPE_KINDS).toEqual(['shooter', 'dodge', 'catch', 'runner', 'flyer', 'racer', 'maze', 'pop', 'pet']);
+  expect(RECIPE_KINDS).toEqual(['shooter', 'dodge', 'catch', 'runner', 'flyer', 'racer', 'maze', 'pop', 'pet', 'fight', 'goal', 'dig']);
 });
 
 test('the player can be the child\'s own avatar when the studio provides one', () => {
@@ -122,4 +122,35 @@ test('power values are bounded and the on values come through', () => {
   expect(on).toContain('let bossAt       = 12;');
   expect(recipePowers({ waveSize: 0, pointsPer: -4 })).toContain('let waveSize     = 1;');
   expect(recipePowers({ waveSize: 0, pointsPer: -4 })).toContain('let pointsPer    = 1;');
+});
+
+// ── 8 December 2026: a child of seven asked for the things he loves ──────────
+test('a fight, a kick and a dig are kinds of their own, each with its own way to play', () => {
+  const html = recipeGame({ ...SHIP, kind: 'fight' });
+  for (const part of ['function stepFight()', 'function stepGoal()', 'function stepDig()', 'function throwIt()', 'function kick(x)', 'function digCell(i)']) expect(html).toContain(part);
+  expect(html).toContain("else if (gameKind === 'fight') stepFight();");
+  expect(html).toContain("if (gameKind === 'goal') kick(e.clientX);");
+  expect(html).toContain("if (gameKind === 'dig') digAt(e.clientX, e.clientY);");
+  // Each one tells the child how to play it, in one line.
+  expect(html).toContain('Tap where you want to kick.');
+  expect(html).toContain('Sparkles hide treasure.');
+  expect(html).toContain('Empty the red bar.');
+});
+
+test('winning is not the end: the next round is the same game, faster', () => {
+  const html = recipeGame(SHIP);
+  expect(html).toContain('<button class="next" id="nextBtn" onclick="nextRound()">Next round</button>');
+  expect(html).toContain('function nextRound() { round += 1; startGame(); }');
+  expect(html).toContain('s += (round - 1) * 0.45;');
+  // Losing starts again from round one, and Play again is still there.
+  expect(html).toContain('else round = 1;');
+  expect(html).toContain('onclick="startGame()"');
+});
+
+test('the script of every kind is JavaScript that parses', () => {
+  for (const kind of RECIPE_KINDS) {
+    const html = recipeGame({ ...SHIP, kind });
+    const script = html.split('<script>')[1].split('</' + 'script>')[0];
+    expect(() => new Function(script)).not.toThrow();
+  }
 });
