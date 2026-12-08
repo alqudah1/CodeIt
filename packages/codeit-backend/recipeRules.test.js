@@ -184,3 +184,35 @@ test('with no model, one loved word still becomes the game you play in it', () =
   assert.equal(recipeFromRules('a ninja that jumps over rocks').kind, 'runner', 'a verb beats a loved word');
   for (const t of ['minecraft', 'spiderman', 'soccer', 'basketball', 'roblox', 'ninja', 'lego']) assert.ok(validRecipe(recipeFromRules(t)), t);
 });
+
+// ── 8 December 2026, live: the model made soccer a racing game ───────────────
+test('one loved word decides the kind, whatever the model chose; a sentence with a verb is the model\'s to read', () => {
+  const { keepLovedKind } = require('./recipeRules');
+  const model = { kind: 'racer', title: 'Soccer Rush', player: '⚽', enemy: '🧑', treasure: '🥅', sky: 'day', speed: 2, lives: 3, winAt: 15 };
+  const kept = keepLovedKind(model, recipeFromRules('soccer'));
+  assert.equal(kept.kind, 'goal');
+  assert.equal(kept.treasure, '⚽');
+  assert.equal(kept.enemy, '🧤');
+  assert.equal(kept.title, 'Soccer Rush', 'the model still names it');
+  assert.ok(validRecipe(kept));
+  // The model agreed: nothing is touched.
+  const same = { ...model, kind: 'goal' };
+  assert.equal(keepLovedKind(same, recipeFromRules('soccer')), same);
+  // A verb chose the kind, not a loved word: the model's reading stands.
+  const flyer = { ...model, kind: 'flyer' };
+  assert.equal(recipeFromRules('a ninja that jumps over rocks').lovedKind, undefined);
+  assert.equal(keepLovedKind(flyer, recipeFromRules('a ninja that jumps over rocks')), flyer);
+  assert.equal(recipeFromRules('minecraft').lovedKind, true);
+});
+
+test('in a kicking game you are the kicker, never the ball', () => {
+  const { kickerNotBall } = require('./recipeRules');
+  const live = { kind: 'goal', title: 'Soccer', player: '⚽', enemy: '🧤', treasure: '⚽', sky: 'day', speed: 2, lives: 3, winAt: 10 };
+  assert.equal(kickerNotBall(live).player, 'hero');
+  assert.equal(kickerNotBall(live).treasure, '⚽');
+  assert.ok(validRecipe(kickerNotBall(live)));
+  const cat = { ...live, player: '🐱' };
+  assert.equal(kickerNotBall(cat), cat, 'a cat that kicks stays a cat');
+  const race = { ...live, kind: 'racer' };
+  assert.equal(kickerNotBall(race), race, 'other kinds are left alone');
+});

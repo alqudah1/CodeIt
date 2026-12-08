@@ -20,7 +20,7 @@ const { initializeProjectRewards, awardProjectXp: persistProjectXp } = require('
 const { checkAiBuildAllowance, planForSubscription } = require('../entitlements');
 const { modelForBuild } = require('../modelRouting');
 const { projectName } = require('../projectName');
-const { keepTheirThings, looksLikeGame, recipeFromRules, validRecipe, RECIPE_PROMPT } = require('../recipeRules');
+const { kickerNotBall, keepLovedKind, keepTheirThings, looksLikeGame, recipeFromRules, validRecipe, RECIPE_PROMPT } = require('../recipeRules');
 const billingStore = require('../billingStore');
 const { assertCanPublish, isBillingConfigured } = require('./billing');
 
@@ -2257,7 +2257,7 @@ router.post('/recipe', optionalAuth, recipeLimiter, async (req, res) => {
   // across; the prompt asked the model to keep them and nothing checked that
   // it had. keepTheirThings checks, and puts them back.
   if (source === 'model') {
-    recipe = keepTheirThings(recipe, prompt);
+    recipe = kickerNotBall(keepTheirThings(keepLovedKind(recipe, rules), prompt));
     if (rules.fits === false && typeof recipe.fits !== 'boolean') recipe.fits = false;
   }
   // Tic tac toe, chess, hangman: a game with its own rules is none of the
@@ -2272,6 +2272,8 @@ router.post('/recipe', optionalAuth, recipeLimiter, async (req, res) => {
     void recordEvent('builder_start', { ...who, meta: 'game' });
     void recordEvent('generation_complete', { ...who, meta: `recipe-${source}` });
   }
+  // lovedKind is how the rules decided; it is not part of the recipe a page gets.
+  if (recipe.lovedKind) { recipe = { ...recipe }; delete recipe.lovedKind; }
   res.json({ game: true, recipe, source, fits: recipe.fits !== false, ai, ownRules });
 });
 

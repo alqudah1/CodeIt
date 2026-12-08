@@ -27,6 +27,7 @@ import AvatarInGame from "./AvatarInGame";
 import { listProjects, migrateLegacyDraft } from "../../utils/projectShelf";
 import { nextGuestLesson } from "../../utils/guestLessons";
 import { STAGES } from "../Lessons/lessonStages";
+import { PICKS } from "../Build/picks";
 import "../../ds/ds.css";
 import "./Home.css";
 import "./HomeStudio.css";
@@ -268,9 +269,16 @@ export default function Home() {
                     Build it <span aria-hidden="true">→</span>
                   </button>
                 </div>
-                <div className="say__chips" aria-label="Try one of these">
-                  {SAY_IDEAS.map((idea) => (
-                    <button type="button" key={idea} className="ci-chip" onClick={() => { setHeroIdea(idea); ideaInputRef.current?.focus(); }}>{idea}</button>
+                {/* Pictures, not sentences: a small child taps one and the
+                    game is on the next screen. The chips here used to fill
+                    the box and wait for a second press nobody knew to make. */}
+                <div className="say__picks" role="group" aria-label="Or tap a game">
+                  <span className="say__or">Or tap one</span>
+                  {PICKS.slice(0, 6).map((pick) => (
+                    <Link key={pick.label} className="say__pick" to={`/build?prompt=${encodeURIComponent(pick.say)}`} onClick={() => trackEvent("landing_cta_click", "hero-idea")}>
+                      <span aria-hidden="true">{pick.look}</span>
+                      <b>{pick.label}</b>
+                    </Link>
                   ))}
                 </div>
                 <p className="say__fine">No account to try it. Publishing asks for a first name and a class code or a parent.</p>

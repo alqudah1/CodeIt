@@ -49,7 +49,7 @@ test('the sentence from the classroom becomes a shooter in the frame when the se
   expect(frameDoc()).toContain(`let enemyLook  = '${localRecipe(SENTENCE).enemy}';`);
   expect(frameDoc()).not.toContain("let enemyLook  = 'alien';");
   expect(global.fetch).toHaveBeenCalledWith('http://codeit.test/api/builder/recipe', expect.objectContaining({ method: 'POST' }));
-  expect(screen.getByRole('button', { name: 'Publish to my arcade' })).toBeInTheDocument();
+  expect(screen.getByRole('button', { name: 'Keep it' })).toBeInTheDocument();
   expect(screen.getByRole('button', { name: /You: ship/ })).toBeInTheDocument();
 });
 
@@ -137,7 +137,7 @@ test('publishing as a guest keeps the game on this device and shows the moment, 
   fireEvent.change(screen.getByLabelText('Describe the game you want to play'), { target: { value: 'catch coins at sunset' } });
   fireEvent.click(screen.getByRole('button', { name: 'Build it' }));
   await waitFor(() => expect(frameDoc()).toContain("let gameKind   = 'catch';"), { timeout: 5000 });
-  fireEvent.click(screen.getByRole('button', { name: 'Publish to my arcade' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Keep it' }));
   const dialog = await screen.findByRole('dialog');
   expect(dialog).toHaveTextContent('Your first game!');
   expect(dialog).toHaveTextContent('kept on this device');
@@ -160,7 +160,7 @@ test('a signed-in child publishing with the Wi-Fi down is told the truth, keeps 
   fireEvent.change(screen.getByLabelText('Describe the game you want to play'), { target: { value: 'catch coins at sunset' } });
   fireEvent.click(screen.getByRole('button', { name: 'Build it' }));
   await waitFor(() => expect(frameDoc()).toContain("let gameKind   = 'catch';"), { timeout: 5000 });
-  fireEvent.click(screen.getByRole('button', { name: 'Publish to my arcade' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Keep it' }));
   const dialog = await screen.findByRole('dialog', { name: 'Saved on this device' });
   // Not "Your first game!", not "make a free account": she has one.
   expect(dialog).toHaveTextContent('Saved on this device.');
@@ -391,4 +391,50 @@ test('the other kinds of game wait behind one line, and are open only when we ha
   fireEvent.click(screen.getByRole('button', { name: 'Build it' }));
   await waitFor(() => expect(document.querySelector('.bd__unsure')).toBeInTheDocument(), { timeout: 5000 });
   expect(document.querySelector('.bd__other')).toHaveAttribute('open');
+});
+
+// ── The path: a child always knows which step he is on and what comes next ──
+test('four steps are always on the screen, and the one line under the game follows the child', async () => {
+  global.fetch = jest.fn(() => Promise.reject(new Error('offline')));
+  render(<Build />);
+  const now = () => document.querySelector('.bd__path .is-now')?.textContent;
+  expect(document.querySelectorAll('.bd__path li')).toHaveLength(4);
+  expect(now()).toBe('1Pick');
+  fireEvent.click(screen.getByRole('button', { name: /Football/ }));
+  await waitFor(() => expect(frameDoc()).toContain("let gameKind   = 'goal';"), { timeout: 5000 });
+  // One path on the screen, never two.
+  expect(document.querySelectorAll('.bd__path')).toHaveLength(1);
+  expect(now()).toBe('2Play');
+  expect(document.querySelector('.bd__coach')).toHaveTextContent('Play it! Tap the game to start.');
+  // The game says somebody finished a go. A message from anywhere else is not the game.
+  act(() => { window.dispatchEvent(new MessageEvent('message', { data: { type: 'CODEIT_LOST' }, source: window })); });
+  expect(now()).toBe('2Play');
+  const frame = document.querySelector('.bd__frame iframe');
+  act(() => { window.dispatchEvent(new MessageEvent('message', { data: { type: 'CODEIT_LOST' }, source: frame.contentWindow })); });
+  expect(now()).toBe('3Change');
+  expect(document.querySelector('.bd__coach')).toHaveTextContent('Now make it yours.');
+  expect(document.querySelector('.bd__right')).toHaveClass('is-stage-change');
+  // He changes who he is: now it is his, and the next thing is to keep it.
+  fireEvent.click(screen.getByRole('button', { name: /^You:/ }));
+  expect(now()).toBe('4Keep');
+  expect(document.querySelector('.bd__coach')).toHaveTextContent('It is yours now.');
+  fireEvent.click(screen.getByRole('button', { name: 'Keep it' }));
+  await waitFor(() => expect(document.querySelector('.bd__coach')).toHaveTextContent('You made a game!'));
+  expect(document.querySelectorAll('.bd__path .is-done')).toHaveLength(4);
+  // Closing the card about it does not send him back a step.
+  fireEvent.click(document.querySelector('.bd__ov'));
+  expect(document.querySelector('.bd__ov')).toBeNull();
+  expect(document.querySelectorAll('.bd__path .is-done')).toHaveLength(4);
+  // Make another: back to the pictures, on step one.
+  fireEvent.click(screen.getByRole('button', { name: 'Make another' }));
+  expect(document.querySelector('.bd__frame iframe')).toBeNull();
+  expect(now()).toBe('1Pick');
+  expect(document.querySelectorAll('.bd__pick')).toHaveLength(12);
+});
+
+test('the game tells the page once that somebody has started playing', () => {
+  const { recipeGame } = require('../Builder/recipeGame');
+  const html = recipeGame(localRecipe('football'));
+  expect(html).toContain("window.parent.postMessage({ type: 'CODEIT_TOUCHED' }, '*')");
+  expect(html).toContain('if (toldTouched) return; toldTouched = true;');
 });

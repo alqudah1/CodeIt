@@ -85,7 +85,9 @@ export function normaliseRecipe(r, text = '') {
     // The server's own fallback title ("Game Game") never beats ours, and
     // neither does the name of a game that left the child's things out.
     title: cast.kept && title.length > 2 && !/^(game\s*)+$/i.test(title) ? title : base.title,
-    player: cast.player,
+    // In a kicking game you are the kicker, not the ball (the server says the
+    // same; this is for an answer from a server that has not been told yet).
+    player: kind === 'goal' && (/^(⚽|🏀|⚾|🎾|🏐|🏈|🏒|🥅)/.test(cast.player) || cast.player === cast.treasure) ? 'hero' : cast.player,
     enemy: cast.enemy,
     treasure: cast.treasure,
     named: cast.named,

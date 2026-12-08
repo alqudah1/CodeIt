@@ -195,3 +195,8 @@ test('football is a kick, and a dig finds the thing the child named', () => {
   expect(localRecipe('dig for diamonds not bombs')).toMatchObject({ kind: 'dig', treasure: 'gem', enemy: 'bomb', title: 'Diamond Dig' });
   expect(localRecipe('the goal is to catch stars').kind).toBe('catch');
 });
+
+test('a server that answers "you are the ball" in a kicking game is put right', () => {
+  const r = normaliseRecipe({ kind: 'goal', title: 'Soccer', player: '⚽', enemy: '🧤', treasure: '⚽', sky: 'day', speed: 2, lives: 3, winAt: 10 }, 'soccer');
+  expect(r).toMatchObject({ kind: 'goal', player: 'hero', treasure: '⚽' });
+});

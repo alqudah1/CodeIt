@@ -33,6 +33,7 @@ import { recipeGame } from '../Builder/recipeGame';
 import { PLAYERS, ENEMIES, TREASURES, SPRITE_LABEL } from './sprites';
 import { IDEAS, SKY_NAMES, TWISTS, keepTheirWord, localRecipe, looksLikeGame, nameFor, normaliseRecipe, rollIdea } from './recipeLocal';
 import { namedGame } from './gameWords';
+import { PICKS } from './picks';
 import { KINDS, KIND_SAY, nounsIn, wordFor } from './gameWords';
 import Look from './Look';
 import ProveItPanel from '../Builder/ProveItPanel';
@@ -68,27 +69,35 @@ const DEFAULT_RECIPE = { kind: 'catch', title: '', player: 'hero', enemy: 'bomb'
 const KNOB_CYCLE = { player: PLAYERS, enemy: ENEMIES, twist: TWISTS, lives: [1, 3, 5] };
 
 const SITE_WORDS = /\b(quiz|trivia|website|web site|webpage|web page|home ?page|portfolio|shop|store|calculator|flash ?cards?|blog|page about|chat ?bot|essay|story|slideshow|presentation)\b/i;
-// ── Tap one ──────────────────────────────────────────────────────────────────
+export { PICKS };
+
+// ── The path ─────────────────────────────────────────────────────────────────
 //
-// A child of seven or eight, handed a phone (8 December 2026), met a box to
-// type in, three tools, a row of sentences and four cards of more sentences.
-// He cannot spell what he wants yet and he does not read rows of sentences.
-// These are pictures: one tap, and that game is on the screen. Each tile is a
-// sentence the rules already understand, so it builds with no network too.
-export const PICKS = [
-  { look: '⛏️', label: 'Blocks', say: 'dig for gems' },
-  { look: '⚽', label: 'Football', say: 'football' },
-  { look: '🦸', label: 'Hero', say: 'a superhero that fights a villain' },
-  { look: '🥷', label: 'Ninja', say: 'a ninja that fights a dragon' },
-  { look: '🏎️', label: 'Race', say: 'a race car that passes the trucks' },
-  { look: '🐶', label: 'Pet', say: 'a pet puppy you feed and play with' },
-  { look: '🦖', label: 'Dino', say: 'a dinosaur that jumps over rocks' },
-  { look: '🚀', label: 'Space', say: 'a ship that shoots asteroids' },
-  { look: '🦄', label: 'Unicorn', say: 'a unicorn that flies through the clouds' },
-  { look: '🧟', label: 'Zombies', say: 'shoot the zombies at night' },
-  { look: '🐭', label: 'Maze', say: 'a maze where a mouse finds cheese' },
-  { look: '🎈', label: 'Pop', say: 'pop the balloons but not the bombs' },
-];
+// The same child did not know what the page wanted from him next. There was a
+// box, then a game, then eleven buttons, and nothing said which came first.
+// Four steps, always on the screen, with the one he is on lit: pick a game,
+// play it, change it, keep it. Under the game one line says the next thing to
+// do, and the buttons for that thing pulse. One thing at a time.
+const PATH = [['pick', 'Pick'], ['play', 'Play'], ['change', 'Change'], ['keep', 'Keep']];
+const stageOf = ({ recipe, played, changed, published }) => (!recipe ? 'pick' : published ? 'done' : changed ? 'keep' : played ? 'change' : 'play');
+function Path({ stage }) {
+  const at = stage === 'done' ? PATH.length : PATH.findIndex(([key]) => key === stage);
+  return (
+    <ol className="bd__path" aria-label="How to make a game, in four steps">
+      {PATH.map(([key, word], i) => (
+        <li key={key} className={i < at ? 'is-done' : i === at ? 'is-now' : ''} aria-current={i === at ? 'step' : undefined}>
+          <span aria-hidden="true">{i < at ? '✓' : i + 1}</span>{word}
+        </li>
+      ))}
+    </ol>
+  );
+}
+const COACH = {
+  play: ['Play it!', 'Tap the game to start.'],
+  change: ['Now make it yours.', 'Tap a picture below to change it.'],
+  keep: ['It is yours now.', 'Keep it so you can play it again.'],
+  done: ['You made a game!', 'Want to make another one?'],
+};
 
 const triesFor = (word) => [`a ${word} that catches stars`, `a ${word} that flies through the clouds`, `a maze where a ${word} finds treasure`];
 
@@ -197,6 +206,12 @@ export default function Build() {
   // a knob, picked another kind, or published it. Asking about a game they
   // have not touched would be asking them to explain our template.
   const [changed, setChanged] = useState(false);
+  // Whether the game on the screen has been played: it told us somebody won
+  // or lost, or a little while has passed since the first tap on it.
+  const [played, setPlayed] = useState(false);
+  const playTimer = useRef(null);
+  // Kept once, this game stays on the last step when the card about it is closed.
+  const [keptOnce, setKeptOnce] = useState(false);
   const [said, setSaid] = useState('');
   // The things the child named, so tapping a knob can always come back to them.
   const own = useRef({ player: null, enemy: null });
@@ -285,9 +300,36 @@ export default function Build() {
       touched.current = false;
       chord();
       setChanged(false);
+      setPlayed(false);
+      setKeptOnce(false);
+      clearTimeout(playTimer.current);
     }
     if (from === 'knob' || from === 'choice') { setChanged(true); touch(); }
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // ── The game says when it has been played ──
+  useEffect(() => {
+    const heard = (event) => {
+      const frame = frameRef.current?.querySelector('iframe');
+      if (!frame || event.source !== frame.contentWindow) return;
+      const type = event.data && event.data.type;
+      if (type === 'CODEIT_WON' || type === 'CODEIT_LOST') { clearTimeout(playTimer.current); setPlayed(true); }
+      // Long enough to have had a go; not so long that a child who is
+      // enjoying it never hears what else there is.
+      if (type === 'CODEIT_TOUCHED') { clearTimeout(playTimer.current); playTimer.current = setTimeout(() => setPlayed(true), 20000); }
+    };
+    window.addEventListener('message', heard);
+    return () => { window.removeEventListener('message', heard); clearTimeout(playTimer.current); };
+  }, []);
+  const stage = stageOf({ recipe, played, changed, published: keptOnce });
+  // Start again from the top: an empty box and the pictures.
+  const another = () => {
+    setPublished(null); setRecipe(null); setIdea(''); setSaid(''); setTray([]); setSkyHint(''); setChanged(false); setPlayed(false); setKeptOnce(false);
+    touched.current = true;
+    try { window.sessionStorage.removeItem(LAST_SCREEN_KEY); } catch { /* nothing kept */ }
+    window.scrollTo?.({ top: 0, behavior: 'auto' });
+    tone(700, 0.06, 'triangle');
+  };
 
   // ── Show it's yours: questions made from this game's own code ──
   const proofKey = recipe ? `build:${recipe.kind}:${recipe.title}:${recipe.player}` : '';
@@ -492,6 +534,7 @@ export default function Build() {
     }
     if (!result.offline) localStorage.setItem(FIRST_PUBLISH_KEY, '1');
     setPublished({ ...result, first: first && !result.offline });
+    if (!result.offline) setKeptOnce(true);
     setPublishing(false);
     if (!result.offline) chord();
   };
@@ -588,6 +631,7 @@ export default function Build() {
         <section className="bd__left ci-rise">
           <div className="ci-ey">Build</div>
           <h1 className="ci-h1"><span className="ci-shimmer">{mode === 'say' ? 'Say it.' : 'Make it.'}</span></h1>
+          {!recipe && <Path stage={stage} />}
           <div className={`ci-seg bd__seg${mode === 'make' ? ' is-second' : ''}`} role="tablist" aria-label="How to build">
             <i aria-hidden="true" />
             <button type="button" role="tab" aria-selected={mode === 'say'} className={mode === 'say' ? 'is-on' : ''} onClick={() => openMake('say')}>Say it</button>
@@ -701,7 +745,7 @@ export default function Build() {
           <p className="bd__keys">On a keyboard: <b>←</b><b>→</b> move, <b>space</b> shoots or jumps. On a phone: drag and tap.</p>
         </section>
 
-        <section className={`bd__right ci-rise${recipe || thinking >= 0 ? '' : ' is-waiting'}`} style={{ animationDelay: '.08s' }}>
+        <section className={`bd__right ci-rise is-stage-${stage}${recipe || thinking >= 0 ? '' : ' is-waiting'}`} style={{ animationDelay: '.08s' }}>
           <div className={`ci-frame bd__frame${recipe ? ' is-lit' : ''}`} ref={frameRef}>
             {gameHtml ? (
               <iframe key={gameHtml.length + recipe.title + recipe.kind + recipe.player + recipe.enemy + recipe.sky + recipe.twist + recipe.lives} title={recipe.title} srcDoc={gameHtml} sandbox="allow-scripts" />
@@ -716,6 +760,11 @@ export default function Build() {
           </div>
           {recipe && (
             <>
+              <Path stage={stage} />
+              <p className="bd__coach" role="status">
+                <b>{COACH[stage][0]}</b> {COACH[stage][1]}
+                {stage === 'done' && <button type="button" className="ci-btn bd__again" onClick={another}>Make another</button>}
+              </p>
               <div className="ci-knobs">
                 {[['player', 'You'], ['enemy', 'Enemy'], ['twist', 'Twist'], ['lives', 'Lives']].map(([key, label]) => (
                   <button
@@ -738,7 +787,7 @@ export default function Build() {
                 </div>
               )}
               <div className="bd__after">
-                <button type="button" className="ci-btn ci-btn--ink bd__publish" onClick={publish} disabled={publishing}>{publishing ? 'Publishing' : published && !published.offline ? (published.kept ? 'In your arcade' : 'Kept on this device') : 'Publish to my arcade'}</button>
+                <button type="button" className="ci-btn ci-btn--ink bd__publish" onClick={publish} disabled={publishing}>{publishing ? 'Publishing' : published && !published.offline ? (published.kept ? 'In your arcade' : 'Kept on this device') : 'Keep it'}</button>
                 <button type="button" className="ci-btn ci-btn--paper" onClick={shakeUp}>Shake it up</button>
               </div>
               <button type="button" className="bd__seecode" onClick={seeCode}>

@@ -1767,3 +1767,13 @@
    size it wrapped to two and pushed the box below the first third of a
    laptop screen. */
 @media (min-width: 621px) { .studio-home .studio-hero h1 span { font-size: 0.62em; line-height: 1.25; margin-top: 4px; } }
+
+/* Six pictures under the box: tap one and the game is on the next screen. */
+.studio-home .say__picks { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; margin-top: 14px; }
+.studio-home .say__or { grid-column: 1 / -1; font: 800 14px/1.2 var(--ci-body); color: rgba(255, 246, 237, .85); }
+.studio-home .say__pick { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 72px; padding: 8px 2px; border-radius: 16px; background: #FFFDFA; color: #35220E; text-decoration: none; box-shadow: 0 4px 0 rgba(0, 0, 0, .35); transition: transform .12s, box-shadow .12s; }
+.studio-home .say__pick span { font-size: 30px; line-height: 34px; }
+.studio-home .say__pick b { font: 800 13px/1.1 var(--ci-body); }
+.studio-home .say__pick:active { transform: translateY(4px); box-shadow: none; }
+.studio-home .say__pick:focus-visible { outline: 3px solid #FFC93C; outline-offset: 3px; }
+@media (max-width: 620px) { .studio-home .say__picks { grid-template-columns: repeat(3, minmax(0, 1fr)); } }

@@ -524,8 +524,13 @@ function drawFrame() {
   if (flash > 0) { flash -= 1; pen.fillStyle = 'rgba(255,107,107,' + (flash / 14) + ')'; pen.fillRect(-20, -20, width + 40, height + 40); }
 }
 
+// The page around the game is told once that somebody has started playing,
+// so it can say what comes next at the right moment.
+let toldTouched = false;
+function firstTouch() { if (toldTouched) return; toldTouched = true; if (window.parent) window.parent.postMessage({ type: 'CODEIT_TOUCHED' }, '*'); }
+
 window.addEventListener('keydown', function(e) {
-  keys[e.key] = true;
+  keys[e.key] = true; firstTouch();
   if (e.key === ' ') { shoot(); jump(); flap(); popOldest(); feedPet(); throwIt(); if (gameKind === 'goal') kick(aimX); if (gameKind === 'dig') { digKeys = true; digCell(digCur); } e.preventDefault(); }
   if (e.key === 'ArrowUp') { flap(); }
   if (gameKind === 'racer' && (e.key === 'ArrowLeft' || e.key === 'a')) steer(-1);
@@ -543,7 +548,7 @@ canvas.addEventListener('contextlost', function(e) { e.preventDefault(); });
 canvas.addEventListener('contextrestored', function() { fitScreen(); });
 canvas.addEventListener('pointermove', function(e) { pointerX = e.clientX; pointerY = e.clientY; });
 canvas.addEventListener('pointerdown', function(e) {
-  pointerX = e.clientX; pointerY = e.clientY; held = true;
+  pointerX = e.clientX; pointerY = e.clientY; held = true; firstTouch();
   shoot(); jump(); flap(); throwIt();
   if (gameKind === 'goal') kick(e.clientX);
   if (gameKind === 'dig') digAt(e.clientX, e.clientY);

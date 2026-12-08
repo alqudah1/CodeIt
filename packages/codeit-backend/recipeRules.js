@@ -29,7 +29,7 @@ function titleFor(text) {
 /** The rules-only recipe. Always returns a valid recipe for any text. */
 function recipeFromRules(text) {
   const r = words.recipeFromIdea(text);
-  return { kind: r.kind, fits: r.fits, title: r.title, player: r.player, enemy: r.enemy, treasure: r.treasure, sky: r.sky, speed: r.speed, lives: r.lives, winAt: r.winAt, ...(r.ownRules ? { ownRules: true } : {}) };
+  return { kind: r.kind, fits: r.fits, title: r.title, player: r.player, enemy: r.enemy, treasure: r.treasure, sky: r.sky, speed: r.speed, lives: r.lives, winAt: r.winAt, ...(r.ownRules ? { ownRules: true } : {}), ...(r.lovedKind ? { lovedKind: true } : {}) };
 }
 
 /**
@@ -45,6 +45,33 @@ function keepTheirThings(recipe, text) {
   const rules = words.recipeFromIdea(text, KINDS.includes(recipe.kind) ? recipe.kind : undefined);
   const cast = words.keepNamed(recipe, rules);
   return { ...recipe, player: cast.player, enemy: cast.enemy, treasure: cast.treasure, title: cast.kept ? recipe.title : rules.title };
+}
+
+/**
+ * One loved word decides the kind of game, whatever the model chose.
+ *
+ * Asked on the live site on 8 December 2026, the model made "minecraft" a
+ * catching game, "soccer" a racing game with a football for a car, and
+ * "spiderman" a flappy game. A child who types "soccer" wants to kick a ball
+ * at a goal. The rules know that (gameWords.LOVED). So when the rules chose
+ * the kind from a loved word and the model chose another, the rules' kind and
+ * its three pictures stand; the model keeps the name, the sky and the numbers.
+ */
+function keepLovedKind(recipe, rules) {
+  if (!recipe || !rules || !rules.lovedKind || recipe.kind === rules.kind) return recipe;
+  return { ...recipe, kind: rules.kind, player: rules.player, enemy: rules.enemy, treasure: rules.treasure, fits: true };
+}
+
+/**
+ * In a kicking game you are the kicker, not the ball. Seen live on 8 December
+ * 2026: for "soccer" the model made the player a football and the thing you
+ * kick a football too, so a ball kicked a ball.
+ */
+const BALLS = /^(⚽|🏀|⚾|🎾|🏐|🏈|🏒|🥅)/;
+function kickerNotBall(recipe) {
+  if (!recipe || recipe.kind !== 'goal') return recipe;
+  if (!BALLS.test(String(recipe.player)) && recipe.player !== recipe.treasure) return recipe;
+  return { ...recipe, player: 'hero' };
 }
 
 /** Accept a model's recipe only if every field is sane; otherwise null. */
@@ -83,4 +110,4 @@ sky: one of "space", "night", "ocean", "candy", "day", "sunset".
 speed: 1, 2 or 3. lives: 1 to 5. winAt: 5 to 50.
 Keep everything kind and age-appropriate for a 10-year-old; no weapons other than the game's "shoot", no gore.`;
 
-module.exports = { KINDS, SKIES, keepTheirThings, looksLikeGame, recipeFromRules, validRecipe, titleFor, RECIPE_PROMPT };
+module.exports = { KINDS, SKIES, kickerNotBall, keepLovedKind, keepTheirThings, looksLikeGame, recipeFromRules, validRecipe, titleFor, RECIPE_PROMPT };

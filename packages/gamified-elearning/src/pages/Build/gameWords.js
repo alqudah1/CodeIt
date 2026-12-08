@@ -244,9 +244,9 @@ function kindOf(text) {
   if (named && named.kind) return { kind: named.kind, sure: true };
   // A game with its own rules is none of the nine: say so, do not guess one.
   if (named) return { kind: 'catch', sure: false };
-  for (const [kind, re] of KIND_RULES) if (re.test(s)) return { kind, sure: true };
   const loved = lovedThing(s);
-  if (loved) return { kind: loved.kind, sure: true };
+  for (const [kind, re] of KIND_RULES) if (re.test(s)) return { kind, sure: true, loved: Boolean(loved && loved.kind === kind) };
+  if (loved) return { kind: loved.kind, sure: true, loved: true };
   return { kind: 'catch', sure: false };
 }
 
@@ -408,7 +408,7 @@ function looksLikeGame(text) {
 function recipeFromIdea(text, kindOverride) {
   const s = tidy(text);
   // A kind the child picked from the chips beats a kind guessed from a verb.
-  const { kind, sure } = KINDS.includes(kindOverride) ? { kind: kindOverride, sure: true } : kindOf(s);
+  const { kind, sure, loved: byLove } = KINDS.includes(kindOverride) ? { kind: kindOverride, sure: true } : kindOf(s);
   const roles = rolesIn(text, kind);
   // In a dig you are the digger and in a kick you are the kicker: a thing
   // named there is what you dig up or kick, never who you are.
@@ -444,6 +444,8 @@ function recipeFromIdea(text, kindOverride) {
   return {
     kind,
     fits: sure,
+    // The kind came from one loved word (minecraft, soccer), not from a verb.
+    lovedKind: Boolean(byLove),
     // A game with rules of its own: the studio writes it, nothing here does.
     ownRules: Boolean(named && !named.kind && !KINDS.includes(kindOverride)),
     title: titleFromIdea(text, kind, roles),
