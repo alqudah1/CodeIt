@@ -247,7 +247,7 @@ Watch what happens when they get stuck. A child in the right tool gets annoyed a
     title: "Kids Coding Platforms Compared: Scratch, Tynker, CodeMonkey",
     description: "Looking for a Tynker, CodeMonkey or Scratch alternative? What each is best at, what it costs a month, and the child it is wrong for. Prices checked 25 November 2026.",
     h1: "Which coding platform should my child use?",
-    lastVerified: "2026-11-25",
+    lastVerified: "2026-12-08",
     targetQueries: ["best coding platform for kids", "best coding app for kids", "best coding website for kids 2026", "tynker vs code.org vs scratch", "codemonkey vs tynker", "scratch vs tynker", "which coding platform for my child", "best coding program for kids", "kids coding platform comparison"],
     markdown: `**Short answer, by situation.** Under 8 and not reading fluently: Scratch first, Tynker if you want icon coding and can pay. A school or a structured course at no cost: Code.org. A child who likes puzzles and wants text code early: CodeMonkey. A child past blocks who wants to make things rather than take a course: keep reading, and note that we make one of the options on this list.
 
@@ -345,6 +345,21 @@ There is no single one, and a page that names one without asking about your chil
 
 **Scratch vs Tynker: which should we start with?**
 Scratch is free, from the Scratch Foundation, and the best on-ramp there is for roughly 7 to 11. Tynker costs money and earns it in two cases Scratch does not cover: icon coding for children who cannot yet read fluently, and Minecraft and Roblox modding. If neither describes your child, start with Scratch and keep the money.
+
+**Is Tynker better than Scratch?**
+Not for most children. Scratch is free and as good a first step as exists. Tynker is better in two cases only: a child who cannot read fluently yet, and a child who wants Minecraft or Roblox modding. For anyone else, Tynker is paying for a path Scratch gives away.
+
+**What is a free alternative to Tynker?**
+Scratch for blocks, Code.org (now CodeAI) for structured courses, and, once a child has outgrown blocks, CodeIt's free plan for typed Python and making their own games. None of them replaces Tynker's Minecraft and Roblox modding, which is the one thing worth paying it for. There is more in our [Tynker alternatives guide](/guide/tynker-alternative).
+
+**CodeMonkey vs Scratch: which one?**
+Scratch is free, open-ended and block-based: a child makes whatever they like and shares it. CodeMonkey is paid and puzzle-based: each challenge has one right answer, and the course moves a child from blocks into typed CoffeeScript and Python. Start with Scratch. Move to CodeMonkey only if your child likes puzzles more than making things and is ready to type.
+
+**How much does CodeMonkey cost?**
+Read from its home plans page on 25 November 2026: US$8 a month for one child or US$13 for three, billed yearly, and US$20 a month for a homeschool plan of five. Billed every three months it is US$11, US$20 and US$27. Its prices have gone down and back up since September, so check before paying.
+
+**What websites are like Scratch?**
+For the same block coding: [Snap!](https://snap.berkeley.edu/) from Berkeley, which goes further into computer science, [ScratchJr](https://www.scratchjr.org/), a free app for ages 5 to 7, and [MIT App Inventor](https://appinventor.mit.edu/), free in the browser, which makes real phone apps from blocks. For a child who has outgrown blocks, see [what to use after Scratch](/guide/after-scratch).
 
 **CodeMonkey vs Tynker: what is the difference?**
 Tynker is a course library advertising 5,000+ lessons, strongest on pre-readers and game modding, covering up to three children for $15 to $18 a month. CodeMonkey is a puzzle progression that moves a child from blocks into text code in CoffeeScript and Python, US$13 a month billed yearly for three children. Tynker is broader. CodeMonkey gets a child typing real syntax sooner, though every challenge has one correct answer, which is exactly what an assistant solves in a second.
