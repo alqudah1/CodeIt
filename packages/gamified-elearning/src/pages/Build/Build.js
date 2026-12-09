@@ -237,6 +237,11 @@ export default function Build() {
   // child who asked to be a samosa is the samosa.
   const gameHtml = useMemo(() => (recipe ? injectPlayerSprite(recipeGame(recipe), recipe.player === 'hero' ? playerSprite : '') : ''), [recipe, playerSprite]);
 
+  // On this page the game waits for the first tap: it shows a play button and
+  // who is who. The copy that is saved, published or opened as code does not
+  // wait, because those are shown running in places where nobody taps.
+  const frameHtml = useMemo(() => gameHtml.replace('let waiting = false;', 'let waiting = true;'), [gameHtml]);
+
   // ── The input writes ideas to itself until the child types ──
   useEffect(() => {
     if (idea || mode !== 'say') { setGhost(''); ghostFull.current = ''; return undefined; }
@@ -748,7 +753,7 @@ export default function Build() {
         <section className={`bd__right ci-rise is-stage-${stage}${recipe || thinking >= 0 ? '' : ' is-waiting'}`} style={{ animationDelay: '.08s' }}>
           <div className={`ci-frame bd__frame${recipe ? ' is-lit' : ''}`} ref={frameRef}>
             {gameHtml ? (
-              <iframe key={gameHtml.length + recipe.title + recipe.kind + recipe.player + recipe.enemy + recipe.sky + recipe.twist + recipe.lives} title={recipe.title} srcDoc={gameHtml} sandbox="allow-scripts" />
+              <iframe key={gameHtml.length + recipe.title + recipe.kind + recipe.player + recipe.enemy + recipe.sky + recipe.twist + recipe.lives} title={recipe.title} srcDoc={frameHtml} sandbox="allow-scripts" />
             ) : (
               <ExampleHero onPick={(t) => { onIdea(t); build(t); }} />
             )}
@@ -815,13 +820,15 @@ export default function Build() {
               <h2>{published.offline ? 'Saved on this device.' : published.first ? 'Your first game!' : 'Published.'}</h2>
               <p>{published.offline
                 ? `${whyUnreachable()} ${recipe.title} is safe here, but not in your arcade yet. Press Publish again when the connection is back.`
-                : published.kept ? `${recipe.title} is in your arcade. Friends can play it now.` : `${recipe.title} is kept on this device for a week. Make a free account to keep it for good and share it.`}</p>
+                : published.kept ? `${recipe.title} is in your arcade. Friends can play it now.` : `${recipe.title} is kept on this device for a week. A grown-up can make a free account so it is yours for good.`}</p>
               {published.xp > 0 && <div className="bd__xp"><b>+{published.xp}</b> XP</div>}
               <div className="bd__acts">
                 {published.offline
                   ? <button type="button" className="ci-btn" onClick={() => { setPublished(null); publish(); }}>Publish again</button>
-                  : published.kept ? <button type="button" className="ci-btn" onClick={share}>Show a friend</button> : <button type="button" className="ci-btn" onClick={() => navigate('/register')}>Keep my game</button>}
-                <button type="button" className="ci-btn ci-btn--paper" onClick={() => { setPublished(null); shakeUp(); }}>Build another</button>
+                  : published.kept ? <button type="button" className="ci-btn" onClick={share}>Show a friend</button> : <button type="button" className="ci-btn" onClick={another}>Make another</button>}
+                {published.offline || published.kept
+                  ? <button type="button" className="ci-btn ci-btn--paper" onClick={another}>Make another</button>
+                  : <button type="button" className="ci-btn ci-btn--paper" onClick={() => navigate('/register')}>Keep it for good</button>}
               </div>
               <button type="button" className="bd__seecode bd__gohome" onClick={() => navigate('/home')}>Go home</button>
             </div>

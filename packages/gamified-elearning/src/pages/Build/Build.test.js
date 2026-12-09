@@ -142,7 +142,10 @@ test('publishing as a guest keeps the game on this device and shows the moment, 
   expect(dialog).toHaveTextContent('Your first game!');
   expect(dialog).toHaveTextContent('kept on this device');
   expect(dialog).not.toHaveTextContent('XP');
-  expect(screen.getByRole('button', { name: 'Keep my game' })).toBeInTheDocument();
+  // The big button makes another game; an account is the quieter one, and it says a grown-up makes it.
+  expect(dialog).toHaveTextContent('A grown-up can make a free account');
+  expect(screen.getByRole('button', { name: 'Keep it for good' })).toBeInTheDocument();
+  expect(dialog.querySelector('.bd__acts .ci-btn')).toHaveTextContent('Make another');
   expect(JSON.parse(localStorage.getItem('codeit.shelf.v1'))).toHaveLength(1);
 });
 
@@ -437,4 +440,20 @@ test('the game tells the page once that somebody has started playing', () => {
   const html = recipeGame(localRecipe('football'));
   expect(html).toContain("window.parent.postMessage({ type: 'CODEIT_TOUCHED' }, '*')");
   expect(html).toContain('if (toldTouched) return; toldTouched = true;');
+});
+
+// ── The game waits for the first tap, here and only here ─────────────────────
+test('on this page the game waits for a tap; the copy that is kept does not', async () => {
+  global.fetch = jest.fn(() => Promise.reject(new Error('offline')));
+  render(<Build />);
+  fireEvent.click(screen.getByRole('button', { name: /Ninja/ }));
+  await waitFor(() => expect(frameDoc()).toContain("let gameKind   = 'fight';"), { timeout: 5000 });
+  expect(frameDoc()).toContain('let waiting = true;');
+  expect(frameDoc()).toContain('function drawStart()');
+  expect(frameDoc()).toContain("pen.fillText('Tap to play'");
+  // A game that waits is not playing, and the first tap only starts it.
+  expect(frameDoc()).toContain('playing = !waiting;');
+  expect(frameDoc()).toContain('if (waiting) { waiting = false; playing = true; firstTouch(); return; }');
+  await waitFor(() => expect(JSON.parse(localStorage.getItem('codeit.shelf.v1') || '[]')).toHaveLength(1));
+  expect(JSON.parse(localStorage.getItem('codeit.shelf.v1'))[0].code).toContain('let waiting = false;');
 });

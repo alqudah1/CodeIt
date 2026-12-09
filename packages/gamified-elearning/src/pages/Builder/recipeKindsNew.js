@@ -221,4 +221,25 @@ function stepDig() {
   squash += (1 - squash) * 0.2;
 }
 
+// ── Before the first tap: a big play button, and who is who in pictures ──
+// Only when the page asked the game to wait (waiting is true). The game used
+// to start the moment it appeared, while a child was still looking for it,
+// and three lives could be gone before the first tap.
+function drawStart() {
+  pen.fillStyle = 'rgba(30,20,10,.55)'; pen.fillRect(-20, -20, width + 40, height + 40);
+  const cx = width / 2, cy = height * 0.36, beat = 1 + Math.sin(ticks / 10) * 0.06;
+  pen.fillStyle = SUN; pen.beginPath(); pen.arc(cx, cy, 46 * beat, 0, 7); pen.fill();
+  pen.strokeStyle = '#35220E'; pen.lineWidth = 4; pen.stroke();
+  pen.fillStyle = '#35220E'; pen.beginPath(); pen.moveTo(cx - 14, cy - 22); pen.lineTo(cx + 24, cy); pen.lineTo(cx - 14, cy + 22); pen.closePath(); pen.fill();
+  pen.fillStyle = '#fff'; pen.textAlign = 'center'; pen.font = '800 30px "Baloo 2", Nunito, sans-serif'; pen.fillText('Tap to play', cx, cy + 92);
+  const row = cy + 176, gap = Math.min(104, width / 3.5);
+  const cast = [[playerImg || spriteFor(playerLook, 'hero'), 'You', '#35220E'], [spriteFor(treasure, 'gem'), 'Good', '#0B7A57'], [spriteFor(enemyLook, 'rock'), 'Bad', '#C0392B']];
+  for (let i = 0; i < 3; i += 1) {
+    const x = cx + (i - 1) * gap;
+    pen.fillStyle = 'rgba(255,253,250,.96)'; pen.beginPath(); pen.roundRect(x - 42, row - 46, 84, 100, 16); pen.fill();
+    drawSprite(cast[i][0], x, row - 6, 54, 0);
+    pen.fillStyle = cast[i][2]; pen.font = '800 16px Nunito, sans-serif'; pen.fillText(cast[i][1], x, row + 42);
+  }
+}
+
 `;

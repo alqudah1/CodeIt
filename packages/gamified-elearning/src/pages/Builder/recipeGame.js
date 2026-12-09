@@ -200,6 +200,7 @@ let foe = null, foeShots = [];                  // fight
 let ball = null, keeperX = 0, keeperT = 0, aimX = 0;   // goal
 let grid = null, depth = 1, gridWait = 0, digCur = 0, digKeys = false;   // dig
 let round = 1;                                  // win, and the next round is faster
+let waiting = false;                            // true: nothing moves until the first tap (the Build page asks for this)
 let held = false;                               // a finger resting on the screen
 let level = 1, bossCame = false, audio = null;
 const keys = {};
@@ -235,7 +236,7 @@ function tipText() {
 }
 
 function startGame() {
-  score = 0; lives = startLives; playing = true;
+  score = 0; lives = startLives; playing = !waiting;
   things = []; shots = []; parts = []; pops = []; ticks = 0; spawnClock = 0; shake = 0; flash = 0; squash = 1; level = 1; bossCame = false;
   clouds = [0, 1, 2, 3].map(function(i) { return { x: i * (width / 3) + 40, y: 60 + (i % 2) * 70, s: 0.6 + (i % 3) * 0.25 }; });
   playerX = width / 2; playerY = height - 120; jumpSpeed = 0;
@@ -521,6 +522,7 @@ function drawFrame() {
   pops = pops.filter(function(p) { return p.l > 0; });
   for (const p of pops) { p.y -= 1.6; p.l -= 0.03; pen.globalAlpha = Math.max(0, Math.min(1, p.l)); pen.fillStyle = p.text ? SUN : '#fff'; pen.font = '800 ' + (p.text ? 44 : 26) + 'px "Baloo 2", Nunito, sans-serif'; pen.textAlign = 'center'; pen.fillText(p.text || ('+' + Math.max(1, pointsPer | 0)), p.x, p.y - 30); }
   pen.globalAlpha = 1;
+  if (waiting) drawStart();
   if (flash > 0) { flash -= 1; pen.fillStyle = 'rgba(255,107,107,' + (flash / 14) + ')'; pen.fillRect(-20, -20, width + 40, height + 40); }
 }
 
@@ -530,6 +532,7 @@ let toldTouched = false;
 function firstTouch() { if (toldTouched) return; toldTouched = true; if (window.parent) window.parent.postMessage({ type: 'CODEIT_TOUCHED' }, '*'); }
 
 window.addEventListener('keydown', function(e) {
+  if (waiting) { if (e.key === ' ' || e.key === 'Enter' || e.key.indexOf('Arrow') === 0) { waiting = false; playing = true; firstTouch(); e.preventDefault(); } return; }
   keys[e.key] = true; firstTouch();
   if (e.key === ' ') { shoot(); jump(); flap(); popOldest(); feedPet(); throwIt(); if (gameKind === 'goal') kick(aimX); if (gameKind === 'dig') { digKeys = true; digCell(digCur); } e.preventDefault(); }
   if (e.key === 'ArrowUp') { flap(); }
@@ -548,6 +551,7 @@ canvas.addEventListener('contextlost', function(e) { e.preventDefault(); });
 canvas.addEventListener('contextrestored', function() { fitScreen(); });
 canvas.addEventListener('pointermove', function(e) { pointerX = e.clientX; pointerY = e.clientY; });
 canvas.addEventListener('pointerdown', function(e) {
+  if (waiting) { waiting = false; playing = true; firstTouch(); return; }   // the first tap only starts the game
   pointerX = e.clientX; pointerY = e.clientY; held = true; firstTouch();
   shoot(); jump(); flap(); throwIt();
   if (gameKind === 'goal') kick(e.clientX);
