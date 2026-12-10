@@ -429,6 +429,8 @@ test('four steps are always on the screen, and the one line under the game follo
   expect(document.querySelector('.bd__ov')).toBeNull();
   expect(document.querySelectorAll('.bd__path .is-done')).toHaveLength(4);
   // Make another: back to the pictures, on step one.
+  // The last step offers the two things there are to do next, and no others.
+  expect([...document.querySelectorAll('.bd__next button')].map((b) => b.textContent)).toEqual(['Make another', 'See its code']);
   fireEvent.click(screen.getByRole('button', { name: 'Make another' }));
   expect(document.querySelector('.bd__frame iframe')).toBeNull();
   expect(now()).toBe('1Pick');

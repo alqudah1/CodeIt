@@ -96,7 +96,7 @@ const COACH = {
   play: ['Play it!', 'Tap the game to start.'],
   change: ['Now make it yours.', 'Tap a picture below to change it.'],
   keep: ['It is yours now.', 'Keep it so you can play it again.'],
-  done: ['You made a game!', 'Want to make another one?'],
+  done: ['You made a game!', 'Make another, or look inside this one.'],
 };
 
 const triesFor = (word) => [`a ${word} that catches stars`, `a ${word} that flies through the clouds`, `a maze where a ${word} finds treasure`];
@@ -768,7 +768,12 @@ export default function Build() {
               <Path stage={stage} />
               <p className="bd__coach" role="status">
                 <b>{COACH[stage][0]}</b> {COACH[stage][1]}
-                {stage === 'done' && <button type="button" className="ci-btn bd__again" onClick={another}>Make another</button>}
+                {stage === 'done' && (
+                  <span className="bd__next">
+                    <button type="button" className="ci-btn bd__again" onClick={another}>Make another</button>
+                    <button type="button" className="ci-btn ci-btn--paper bd__again" onClick={seeCode}>See its code</button>
+                  </span>
+                )}
               </p>
               <div className="ci-knobs">
                 {[['player', 'You'], ['enemy', 'Enemy'], ['twist', 'Twist'], ['lives', 'Lives']].map(([key, label]) => (

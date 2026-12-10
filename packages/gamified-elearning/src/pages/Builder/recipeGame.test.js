@@ -154,3 +154,20 @@ test('the script of every kind is JavaScript that parses', () => {
     expect(() => new Function(script)).not.toThrow();
   }
 });
+
+// ── A child can see how far there is to go, and a good run is rewarded ───────
+test('the game shows how far to winning: the number to reach and a bar along the top', () => {
+  const html = recipeGame(SHIP);
+  expect(html).toContain('<div class="goal"><i id="goalBar"></i></div>');
+  expect(html).toContain('<span class="of" id="goalLabel"></span>');
+  expect(html).toContain("if (of) of.textContent = '/ ' + winAt;");
+  // The score itself stays a bare number in its own element: the page reads it.
+  expect(html).toContain('<span class="score" id="scoreLabel">0</span>');
+});
+
+test('ten points in a row without being hit earns a heart back, and a hit ends the run', () => {
+  const html = recipeGame(SHIP);
+  expect(html).toContain('if (streak % 10 === 0 && lives < 5) { lives += 1;');
+  expect(html).toContain('lives -= 1; streak = 0;');
+  expect(html).toContain('playing = !waiting; streak = 0;');
+});

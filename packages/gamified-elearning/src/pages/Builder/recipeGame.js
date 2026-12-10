@@ -103,6 +103,9 @@ export function recipeGame(r) {
   .hud .score { font-size: 26px; color: #FFC93C; text-shadow: 0 2px 0 rgba(0,0,0,.3); line-height: 1; }
   .hud .score.pop { animation: pop .35s cubic-bezier(.2,1.6,.4,1); }
   @keyframes pop { 40% { transform: scale(1.4); } }
+  .hud .of { font-size: 15px; color: rgba(255,255,255,.92); margin-left: 6px; text-shadow: 0 1px 0 rgba(0,0,0,.3); }
+  .goal { position: absolute; top: 0; left: 0; right: 0; height: 7px; z-index: 2; background: rgba(0,0,0,.25); pointer-events: none; }
+  .goal i { display: block; height: 100%; width: 0; background: #FFC93C; border-radius: 0 4px 4px 0; transition: width .25s; }
   .hud .title { position: absolute; left: 14px; top: 44px; font-size: 12px; color: rgba(255,255,255,.85); }
   .hud .lives { display: flex; gap: 2px; }
   .hud .lives svg { width: 18px; height: 18px; filter: drop-shadow(0 1px 0 rgba(0,0,0,.3)); animation: beat 1.4s ease-in-out infinite; }
@@ -120,7 +123,8 @@ export function recipeGame(r) {
 </head>
 <body>
 
-<div class="hud"><div><span class="score" id="scoreLabel">0</span><span class="title" id="titleLabel">${str(r.title)}</span></div><span class="lives" id="livesLabel"></span></div>
+<div class="goal"><i id="goalBar"></i></div>
+<div class="hud"><div><span class="score" id="scoreLabel">0</span><span class="of" id="goalLabel"></span><span class="title" id="titleLabel">${str(r.title)}</span></div><span class="lives" id="livesLabel"></span></div>
 <canvas id="screen"></canvas>
 <p class="tip" id="tip"></p>
 
@@ -200,6 +204,7 @@ let foe = null, foeShots = [];                  // fight
 let ball = null, keeperX = 0, keeperT = 0, aimX = 0;   // goal
 let grid = null, depth = 1, gridWait = 0, digCur = 0, digKeys = false;   // dig
 let round = 1;                                  // win, and the next round is faster
+let streak = 0;                                 // points in a row without being hit
 let waiting = false;                            // true: nothing moves until the first tap (the Build page asks for this)
 let held = false;                               // a finger resting on the screen
 let level = 1, bossCame = false, audio = null;
@@ -236,7 +241,7 @@ function tipText() {
 }
 
 function startGame() {
-  score = 0; lives = startLives; playing = !waiting;
+  score = 0; lives = startLives; playing = !waiting; streak = 0;
   things = []; shots = []; parts = []; pops = []; ticks = 0; spawnClock = 0; shake = 0; flash = 0; squash = 1; level = 1; bossCame = false;
   clouds = [0, 1, 2, 3].map(function(i) { return { x: i * (width / 3) + 40, y: 60 + (i % 2) * 70, s: 0.6 + (i % 3) * 0.25 }; });
   playerX = width / 2; playerY = height - 120; jumpSpeed = 0;
@@ -257,6 +262,10 @@ function updateHud() {
   if (s.textContent !== String(score)) { s.textContent = score; s.classList.remove('pop'); void s.offsetWidth; s.classList.add('pop'); }
   const t = document.getElementById('titleLabel');
   if (t) t.textContent = (levelEvery > 0 ? gameTitle + ' · Level ' + level : gameTitle) + (round > 1 ? ' · Round ' + round : '');
+  // How far to winning: the number to reach, and a bar along the top.
+  const of = document.getElementById('goalLabel'), bar = document.getElementById('goalBar');
+  if (of) of.textContent = '/ ' + winAt;
+  if (bar) bar.style.width = Math.max(0, Math.min(100, score / winAt * 100)) + '%';
   const n = Math.max(0, lives);
   const l = document.getElementById('livesLabel');
   if (l.children.length !== n) { let h = ''; for (let i = 0; i < n; i += 1) h += HEART; l.innerHTML = h; }
@@ -350,6 +359,10 @@ function blip(good) {
 // ── Score and Levels: every point goes through here ──
 function scorePoints() {
   score += Math.max(1, pointsPer | 0);
+  // Ten in a row without being hit earns a heart back, up to five.
+  streak += 1;
+  if (streak % 10 === 0 && lives < 5) { lives += 1; pops.push({ x: width / 2, y: height / 2 - 60, l: 1.4, text: '+1 heart!' }); }
+  else if (streak === 5) pops.push({ x: width / 2, y: height / 2 - 60, l: 1.1, text: '5 in a row!' });
   if (levelEvery > 0) {
     const next = Math.floor(score / levelEvery) + 1;
     if (next > level) { level = next; flash = 0; pops.push({ x: width / 2, y: height / 2 + pops.filter(function(p) { return p.text; }).length * 56, l: 1.4, text: 'Level ' + level }); }
@@ -371,7 +384,7 @@ function hit(thing) {
   thing.gone = true;
   if (thing.bad) {
     if (gameKind === 'flyer' || gameKind === 'racer' || gameKind === 'maze' || gameKind === 'pet' || gameKind === 'fight') safe = 50;
-    lives -= 1; shake = 10; flash = 6; squash = 0.7; blip(false);
+    lives -= 1; streak = 0; shake = 10; flash = 6; squash = 0.7; blip(false);
     sparks(thing.x, thing.y, [CORAL], 10, false);
     if (lives <= 0) endGame(false);
   } else {
