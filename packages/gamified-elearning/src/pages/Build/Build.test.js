@@ -459,3 +459,24 @@ test('on this page the game waits for a tap; the copy that is kept does not', as
   await waitFor(() => expect(JSON.parse(localStorage.getItem('codeit.shelf.v1') || '[]')).toHaveLength(1));
   expect(JSON.parse(localStorage.getItem('codeit.shelf.v1'))[0].code).toContain('let waiting = false;');
 });
+
+// ── Sound ────────────────────────────────────────────────────────────────────
+test('a game made here has its sound on, one button turns it off, and the code says the same', async () => {
+  global.fetch = jest.fn(() => Promise.reject(new Error('offline')));
+  render(<Build />);
+  fireEvent.click(screen.getByRole('button', { name: /Football/ }));
+  await waitFor(() => expect(frameDoc()).toContain("let gameKind   = 'goal';"), { timeout: 5000 });
+  expect(frameDoc()).toContain('let soundOn      = true;');
+  expect(frameDoc()).toContain('function jingle(won)');
+  const knob = screen.getByRole('button', { name: 'Sound: on. Tap to change.' });
+  expect(knob).toHaveAttribute('aria-pressed', 'true');
+  fireEvent.click(knob);
+  expect(frameDoc()).toContain('let soundOn      = false;');
+  expect(screen.getByRole('button', { name: 'Sound: off. Tap to change.' })).toBeInTheDocument();
+  // Turning the sound off is not "making the game yours": the path does not jump ahead.
+  expect(document.querySelector('.bd__path .is-now').textContent).toBe('2Play');
+  // The next game stays quiet too: a child who wanted quiet is not surprised.
+  fireEvent.click(screen.getByRole('button', { name: /Ninja/ }));
+  await waitFor(() => expect(frameDoc()).toContain("let gameKind   = 'fight';"), { timeout: 5000 });
+  expect(frameDoc()).toContain('let soundOn      = false;');
+});

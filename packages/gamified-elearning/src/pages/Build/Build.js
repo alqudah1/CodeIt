@@ -54,6 +54,7 @@ const FIRST_PUBLISH_KEY = 'codeit_first_publish_done';
 // the build screen (see "Never lose a game" in the component).
 const ROLLING_KEY = 'codeit.build.untouched';
 const LAST_SCREEN_KEY = 'codeit.build.screen';
+const SOUND_KEY = 'codeit.build.sound';
 
 const WIZARD = [
   { key: 'sky', title: 'Where does it happen?', hint: 'Pick a world. The frame changes as you tap.', options: SKY_NAMES.map((v) => ({ value: v, label: SKY_LABEL[v], sky: true })) },
@@ -235,7 +236,14 @@ export default function Build() {
   const playerSprite = useMemo(() => (user && character ? avatarSpriteDataUri(character) : ''), [user, character]);
   // Your avatar plays only when your sentence did not name who you are: a
   // child who asked to be a samosa is the samosa.
-  const gameHtml = useMemo(() => (recipe ? injectPlayerSprite(recipeGame(recipe), recipe.player === 'hero' ? playerSprite : '') : ''), [recipe, playerSprite]);
+  // Sound is on for a game made here, and one button turns it off. A game in
+  // silence was the flattest thing about these games (a child of seven called
+  // them boring, 8 December 2026). It is the game's own soundOn line that is
+  // switched, so what is heard is what the code says, here and in the studio.
+  const [sound, setSound] = useState(() => {
+    try { return window.sessionStorage.getItem(SOUND_KEY) !== 'off'; } catch { return true; }
+  });
+  const gameHtml = useMemo(() => (recipe ? injectPlayerSprite(recipeGame({ ...recipe, soundOn: sound }), recipe.player === 'hero' ? playerSprite : '') : ''), [recipe, playerSprite, sound]);
 
   // On this page the game waits for the first tap: it shows a play button and
   // who is who. The copy that is saved, published or opened as code does not
@@ -472,6 +480,14 @@ export default function Build() {
     window.setTimeout(() => setFlip(''), 400);
     tone(600, 0.05);
     applyRecipe(next, 'knob');
+  };
+  const flipSound = () => {
+    const next = !sound;
+    setSound(next);
+    try { window.sessionStorage.setItem(SOUND_KEY, next ? 'on' : 'off'); } catch { /* remembered for this screen only */ }
+    if (next) tone(880, 0.08, 'triangle');
+    setFlip('sound');
+    window.setTimeout(() => setFlip(''), 400);
   };
   const shakeUp = () => {
     if (!recipe) { rollDice(); return; }
@@ -789,6 +805,10 @@ export default function Build() {
                     <small>{label}</small>
                   </button>
                 ))}
+                <button type="button" className={`ci-knob${flip === 'sound' ? ' is-flip' : ''}`} onClick={flipSound} aria-pressed={sound} aria-label={`Sound: ${sound ? 'on' : 'off'}. Tap to change.`}>
+                  <Look look={sound ? '🔊' : '🔇'} />
+                  <small>Sound</small>
+                </button>
               </div>
               {mode === 'say' && <WhatWeMade recipe={recipe} said={said} aiDown={aiDown} onKind={remake} />}
               {(changed || published) && gameHtml && (

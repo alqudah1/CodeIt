@@ -221,3 +221,8 @@
 
 .bd__next { display: flex; flex-wrap: wrap; gap: 8px; width: 100%; margin-top: 6px; }
 .bd__next .bd__again { margin-left: 0; flex: 1 1 140px; }
+
+/* Five knobs now: sound is the fifth. */
+.bd__right .ci-knobs { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+.bd__right .ci-knob { padding-left: 2px; padding-right: 2px; }
+.bd__right .ci-knob small { letter-spacing: .04em; }

@@ -272,7 +272,7 @@ function updateHud() {
 }
 
 function endGame(won) {
-  playing = false;
+  playing = false; jingle(won);
   document.getElementById('overTitle').textContent = won ? 'You win!' : 'Game over';
   document.getElementById('overTitle').style.color = won ? MINT : CORAL;
   document.getElementById('finalScore').textContent = score;
@@ -353,6 +353,21 @@ function blip(good) {
     o.frequency.exponentialRampToValueAtTime(good ? 990 : 80, audio.currentTime + 0.12);
     g.gain.setValueAtTime(0.08, audio.currentTime); g.gain.exponentialRampToValueAtTime(0.001, audio.currentTime + 0.18);
     o.connect(g); g.connect(audio.destination); o.start(); o.stop(audio.currentTime + 0.2);
+  } catch (e) { /* no sound is still a game */ }
+}
+
+// A few notes up for a win, a few down for a loss. Only when soundOn is true.
+function jingle(won) {
+  if (!soundOn) return;
+  try {
+    if (!audio) audio = new (window.AudioContext || window.webkitAudioContext)();
+    const notes = won ? [523, 659, 784, 1047] : [330, 262, 196];
+    for (let i = 0; i < notes.length; i += 1) {
+      const o = audio.createOscillator(), g = audio.createGain(), at = audio.currentTime + i * 0.13;
+      o.type = 'triangle'; o.frequency.setValueAtTime(notes[i], at);
+      g.gain.setValueAtTime(0.09, at); g.gain.exponentialRampToValueAtTime(0.001, at + 0.22);
+      o.connect(g); g.connect(audio.destination); o.start(at); o.stop(at + 0.24);
+    }
   } catch (e) { /* no sound is still a game */ }
 }
 
